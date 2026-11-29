@@ -1,0 +1,82 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Мой Магазин</title>
+  <script src="https://telegram.org"></script>
+  <style>
+    body { font-family: -apple-system, sans-serif; background: #ffffff; color: #000000; margin: 0; padding: 16px; padding-bottom: 80px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .card { background: #f4f4f5; border-radius: 12px; padding: 10px; display: flex; flex-direction: column; justify-content: space-between; }
+    .card img { width: 100%; height: 130px; object-fit: cover; border-radius: 8px; background: #cbd5e1; }
+    .title { font-weight: 600; font-size: 14px; margin: 8px 0 4px; color: #111; }
+    .price { font-size: 14px; color: #555; margin-bottom: 8px; }
+    button { background: #3390ec; color: #ffffff; border: none; border-radius: 8px; padding: 8px; font-weight: 600; cursor: pointer; width: 100%; }
+  </style>
+</head>
+<body>
+  <div class="grid" id="catalog"></div>
+
+  <script>
+    const tg = window.Telegram ? window.Telegram.WebApp : null;
+    if (tg) { tg.expand(); }
+
+    const products = [
+      { 
+        id: 1, 
+        name: "Quantum PHP лоб 100*150", 
+        price: 956, 
+        img: "data:image/svg+xml;utf8,<svg xmlns='http://w3.org' width='300' height='300'><rect width='300' height='300' fill='%233390ec'/><text x='50%' y='50%' font-size='24' fill='white' font-family='sans-serif' text-anchor='middle' dy='.3em'>Quantum PHP</text></svg>" 
+      }
+    ];
+
+    let cart = {};
+    const catalog = document.getElementById('catalog');
+
+    products.forEach(p => {
+      catalog.innerHTML += `
+        <div class="card">
+          <div>
+            <img src="${p.img}" alt="${p.name}">
+            <div class="title">${p.name}</div>
+            <div class="price">${p.price} ₽</div>
+          </div>
+          <button onclick="addToCart(${p.id})" id="btn-${p.id}">В корзину</button>
+        </div>
+      `;
+    });
+
+    function addToCart(id) {
+      cart[id] = (cart[id] || 0) + 1;
+      document.getElementById(`btn-${id}`).innerText = `В корзине (${cart[id]})`;
+      updateMainButton();
+    }
+
+    function updateMainButton() {
+      let total = 0;
+      for (let id in cart) {
+        const item = products.find(p => p.id == id);
+        total += item.price * cart[id];
+      }
+      if (total > 0 && tg) {
+        tg.MainButton.setText(`Оформить заказ на ${total} ₽`);
+        tg.MainButton.show();
+      }
+    }
+
+    if (tg) {
+      tg.MainButton.onClick(() => {
+        let orderList = [];
+        let total = 0;
+        for (let id in cart) {
+          const item = products.find(p => p.id == id);
+          orderList.push(`${item.name} x${cart[id]} (${item.price * cart[id]} ₽)`);
+          total += item.price * cart[id];
+        }
+        tg.sendData(JSON.stringify({ items: orderList, total: total }));
+      });
+    }
+  </script>
+</body>
+</html>
