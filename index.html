@@ -4,7 +4,6 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Мой Магазин</title>
-  <script src="https://telegram.org"></script>
   <style>
     body { font-family: sans-serif; background: #fff; color: #000; margin: 0; padding: 16px; padding-bottom: 90px; }
     .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
@@ -40,8 +39,6 @@
   <script>
     const TOKEN = "9080423833:AAHiWyokQhI6qOObX-J-DMmuUdyDHm62d9s";
     const API_BASE = "https://" + "api.telegram.org" + "/bot" + TOKEN;
-    const tg = window.Telegram ? window.Telegram.WebApp : null;
-    if (tg) tg.expand();
 
     const products = [
       { id: 1, name: "Quantum PHP лоб 100×150 см", price: 956, label: "Quantum PHP" }
@@ -100,7 +97,7 @@
 
       try {
         const upd = await fetch(API_BASE + "/getUpdates").then(r => r.json());
-        const chatId = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) ? tg.initDataUnsafe.user.id : (upd.result && upd.result.length ? upd.result[upd.result.length - 1].message.chat.id : null);
+        const chatId = (upd.result && upd.result.length) ? upd.result[upd.result.length - 1].message.chat.id : null;
         if (!chatId) return alert("Сначала напишите любое слово боту @Toner18shop_bot!");
 
         const res = await fetch(API_BASE + "/sendMessage", {
@@ -112,7 +109,7 @@
           alert("✅ Заказ отправлен в бота!");
           cart = {}; render(); update();
         } else {
-          alert("Напишите любое слово боту @Toner18shop_bot в личку, чтобы он мог прислать вам заказ.");
+          alert("Напишите любое слово боту @Toner18shop_bot в личку.");
         }
       } catch (e) {
         alert("Ошибка: " + e.message);
