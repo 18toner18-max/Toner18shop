@@ -57,9 +57,6 @@
 
   <script>
     const BOT_TOKEN = "9080423833:AAHiWyokQhI6qOObX-J-DMmuUdyDHm62d9s";
-    
-    // ЗАМЕНИТЕ ТОЛЬКО СЛОВА НИЖЕ НА ВАШИ ЦИФРЫ ИЗ @userinfobot (кавычки оставьте!):
-    const ADMIN_ID = "ВПИШИТЕ_СЮДА_ВАШИ_ЦИФРЫ";
 
     const tg = window.Telegram ? window.Telegram.WebApp : null;
     if (tg) { tg.expand(); }
@@ -141,6 +138,23 @@
       }
     }
 
+    async function findAdminId() {
+      if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.id) {
+        return tg.initDataUnsafe.user.id;
+      }
+      const res = await fetch(`https://telegram.org{BOT_TOKEN}/getUpdates`);
+      const data = await res.json();
+      if (data.ok && data.result.length > 0) {
+        for (let i = data.result.length - 1; i >= 0; i--) {
+          const msg = data.result[i].message;
+          if (msg && msg.chat && msg.chat.id) {
+            return msg.chat.id;
+          }
+        }
+      }
+      return null;
+    }
+
     async function sendOrder() {
       const method = document.querySelector('input[name="delivery"]:checked').value;
       const address = document.getElementById('cdek-address').value.trim();
@@ -163,7 +177,7 @@
         total += item.price * cart[id];
       }
 
-      let clientName = "Неизвестно";
+      let clientName = "Покупатель";
       if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) {
         const u = tg.initDataUnsafe.user;
         clientName = `${u.first_name || ''} ${u.last_name || ''} ${u.username ? '(@' + u.username + ')' : ''}`.trim();
@@ -181,23 +195,31 @@
       btn.innerText = "Отправка заказа...";
 
       try {
+        const targetId = await findAdminId();
+        if (!targetId) {
+          alert("Зайдите в чат с ботом @Toner18shop_bot и нажмите кнопку /start, затем повторите заказ.");
+          btn.disabled = false;
+          btn.innerText = `Оформить заказ на ${total} ₽`;
+          return;
+        }
+
         const response = await fetch(`https://telegram.org{BOT_TOKEN}/sendMessage`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            chat_id: ADMIN_ID,
+            chat_id: targetId,
             text: text
           })
         });
 
         if (response.ok) {
-          alert("✅ Заказ отправлен! Мы скоро свяжемся с вами.");
+          alert("✅ Заказ отправлен! Проверьте сообщения от бота @Toner18shop_bot.");
           cart = {};
           renderCatalog();
           updateBar();
           if (tg) tg.close();
         } else {
-          alert("Ошибка при отправке. Проверьте, запущен ли бот (нажмите /start в диалоге с @Toner18shop_bot).");
+          alert("Зайдите в диалог с @Toner18shop_bot и нажмите /start.");
         }
       } catch (e) {
         alert("Ошибка сети при отправке заказа.");
