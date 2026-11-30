@@ -1,59 +1,189 @@
-18toner18-max
-Toner18shop
-Repository navigation
-Code
-Issues
-Pull requests
-Actions
-Projects
-Wiki
-Security and quality
-Insights
-Settings
-18toner18-max
-Toner18shop
-Public
-Go to file
-t
-T
-18toner18-max
-18toner18-max
-Add files via upload
-6573f4f
- · 
-1 hour ago
-Name		
-index.html
-Add files via upload
-1 hour ago
-Repository files navigation
-README
-Add a README
-Help people interested in this repository understand your project.
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Мой Магазин</title>
+  <!-- Исправлена ссылка на скрипт Telegram WebApp -->
+  <script src="https://telegram.org"></script>
+  <style>
+    body { font-family: -apple-system, sans-serif; background: #ffffff; color: #000000; margin: 0; padding: 16px; padding-bottom: 100px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .card { background: #f4f4f5; border-radius: 12px; padding: 10px; display: flex; flex-direction: column; justify-content: space-between; }
+    .card img { width: 100%; height: 130px; object-fit: cover; border-radius: 8px; background: #cbd5e1; }
+    .title { font-weight: 600; font-size: 14px; margin: 8px 0 4px; color: #111; }
+    .price { font-size: 14px; color: #555; margin-bottom: 8px; }
+    .btn-add { background: #3390ec; color: #ffffff; border: none; border-radius: 8px; padding: 8px; font-weight: 600; cursor: pointer; width: 100%; }
+    .counter { display: flex; align-items: center; justify-content: space-between; background: #e2e8f0; border-radius: 8px; overflow: hidden; }
+    .counter button { background: #3390ec; color: #fff; border: none; width: 32px; height: 32px; font-size: 18px; font-weight: bold; cursor: pointer; }
+    .counter span { font-weight: 600; font-size: 14px; }
+    
+    /* Блок оформления доставки */
+    .delivery-box { margin-top: 20px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px; display: none; }
+    .delivery-box h3 { margin: 0 0 10px; font-size: 16px; }
+    .radio-group { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+    .radio-label { display: flex; align-items: center; gap: 8px; font-size: 14px; cursor: pointer; }
+    .input-field { width: 100%; box-sizing: border-box; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; margin-top: 8px; display: none; }
+    .note { font-size: 12px; color: #64748b; margin-top: 6px; line-height: 1.4; }
 
-About
+    .checkout-bar { position: fixed; bottom: 0; left: 0; right: 0; background: #ffffff; padding: 12px 16px; box-shadow: 0 -2px 10px rgba(0,0,0,0.1); display: none; }
+    .checkout-btn { background: #22c55e; color: #ffffff; border: none; border-radius: 10px; padding: 14px; font-size: 16px; font-weight: 700; width: 100%; cursor: pointer; }
+  </style>
+</head>
+<body>
 
-No description, website, or topics provided.
-Activity
-Stars
-0 stars
-Watchers
-0 watching
-Forks
-0 forks
-Releases
-No releases published
-Create a new release
-Deployments
-1
- (1)
-github-pages
-47 minutes ago
-Packages
-No packages published
-Publish your first package
-Contributors
-1
- (1)
-@18toner18-max
-18toner18-max
+  <div class="grid" id="catalog"></div>
+
+  <!-- Блок выбора способа получения -->
+  <div class="delivery-box" id="delivery-box">
+    <h3>Способ получения</h3>
+    <div class="radio-group">
+      <label class="radio-label">
+        <input type="radio" name="delivery" value="Самовывоз" checked onchange="toggleAddress()">
+        Самовывоз (бесплатно)
+      </label>
+      <label class="radio-label">
+        <input type="radio" name="delivery" value="СДЭК" onchange="toggleAddress()">
+        Доставка СДЭК (оплата доставки при получении)
+      </label>
+    </div>
+    <input type="text" id="cdek-address" class="input-field" placeholder="Укажите город и адрес ПВЗ СДЭК">
+    <input type="tel" id="client-phone" class="input-field" style="display: block;" placeholder="Ваш телефон для связи">
+    <div class="note" id="cdek-note" style="display: none;">
+      * Стоимость доставки СДЭК рассчитывается индивидуально по весу, габаритам и страховке. Менеджер пришлет точный расчет после оформления заказа.
+    </div>
+  </div>
+
+  <div class="checkout-bar" id="checkout-bar">
+    <button class="checkout-btn" id="checkout-btn" onclick="sendOrder()">Оформить заказ</button>
+  </div>
+
+  <script>
+    const tg = window.Telegram ? window.Telegram.WebApp : null;
+    if (tg) { tg.expand(); }
+
+    // Исправлена картинка (убраны ломающие кавычки) и добавлены "см"
+    const products = [
+      { 
+        id: 1, 
+        name: "Quantum PHP лоб 100×150 см", 
+        price: 956, 
+        img: "data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://w3.org' width='300' height='300'%3E%3Crect width='300' height='300' fill='%233390ec'/%3E%3Ctext x='50%25' y='50%25' font-size='22' fill='white' font-family='sans-serif' text-anchor='middle' dy='.3em'%3EQuantum PHP%3C/text%3E%3C/svg%3E" 
+      }
+    ];
+
+    let cart = {};
+    const catalog = document.getElementById('catalog');
+
+    function renderCatalog() {
+      catalog.innerHTML = '';
+      products.forEach(p => {
+        const qty = cart[p.id] || 0;
+        const btnHtml = qty === 0 
+          ? `<button class="btn-add" onclick="changeQty(${p.id}, 1)">В корзину</button>`
+          : `<div class="counter">
+               <button onclick="changeQty(${p.id}, -1)">-</button>
+               <span>${qty} шт.</span>
+               <button onclick="changeQty(${p.id}, 1)">+</button>
+             </div>`;
+
+        catalog.innerHTML += `
+          <div class="card">
+            <div>
+              <img src="${p.img}" alt="${p.name}">
+              <div class="title">${p.name}</div>
+              <div class="price">${p.price} ₽</div>
+            </div>
+            ${btnHtml}
+          </div>
+        `;
+      });
+    }
+
+    function changeQty(id, delta) {
+      cart[id] = (cart[id] || 0) + delta;
+      if (cart[id] <= 0) delete cart[id];
+      renderCatalog();
+      updateBar();
+    }
+
+    function toggleAddress() {
+      const method = document.querySelector('input[name="delivery"]:checked').value;
+      const addrInput = document.getElementById('cdek-address');
+      const note = document.getElementById('cdek-note');
+      if (method === 'СДЭК') {
+        addrInput.style.display = 'block';
+        note.style.display = 'block';
+      } else {
+        addrInput.style.display = 'none';
+        note.style.display = 'none';
+      }
+    }
+
+    function updateBar() {
+      let total = 0;
+      for (let id in cart) {
+        const item = products.find(p => p.id == id);
+        total += item.price * cart[id];
+      }
+      const bar = document.getElementById('checkout-bar');
+      const deliveryBox = document.getElementById('delivery-box');
+      const btn = document.getElementById('checkout-btn');
+      
+      if (total > 0) {
+        btn.innerText = `Оформить заказ на ${total} ₽`;
+        bar.style.display = 'block';
+        deliveryBox.style.display = 'block';
+      } else {
+        bar.style.display = 'none';
+        deliveryBox.style.display = 'none';
+      }
+    }
+
+    function sendOrder() {
+      const method = document.querySelector('input[name="delivery"]:checked').value;
+      const address = document.getElementById('cdek-address').value.trim();
+      const phone = document.getElementById('client-phone').value.trim();
+
+      if (!phone) {
+        alert("Пожалуйста, укажите номер телефона для связи.");
+        return;
+      }
+      if (method === 'СДЭК' && !address) {
+        alert("Пожалуйста, укажите город и адрес пункта выдачи СДЭК.");
+        return;
+      }
+
+      let orderList = [];
+      let total = 0;
+      for (let id in cart) {
+        const item = products.find(p => p.id == id);
+        orderList.push(`${item.name} x${cart[id]} (${item.price * cart[id]} ₽)`);
+        total += item.price * cart[id];
+      }
+
+      const payload = {
+        items: orderList,
+        total: total,
+        delivery: method,
+        address: method === 'СДЭК' ? address : 'Самовывоз',
+        phone: phone
+      };
+
+      if (tg && tg.initData) {
+        tg.sendData(JSON.stringify(payload));
+      } else {
+        alert(
+          "Заказ сформирован:\n" + 
+          orderList.join("\n") + 
+          `\nСпособ получения: ${payload.address}` +
+          `\nТелефон: ${phone}` +
+          `\nИтого за товар: ${total} ₽`
+        );
+      }
+    }
+
+    renderCatalog();
+  </script>
+</body>
+</html>
