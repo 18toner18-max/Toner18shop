@@ -39,6 +39,7 @@
 
   <script>
     const TOKEN = "9080423833:AAHiWyokQhI6qOObX-J-DMmuUdyDHm62d9s";
+    const API_BASE = "https://" + "api.telegram.org" + "/bot" + TOKEN;
     const tg = window.Telegram ? window.Telegram.WebApp : null;
     if (tg) tg.expand();
 
@@ -98,17 +99,21 @@
       const text = `Новый заказ!\nТелефон: ${phone}\nДоставка: ${method} ${addr}\nТовары:\n${list.join('\n')}\nИтого: ${sum} ₽`;
 
       try {
-        const upd = await fetch(`https://telegram.org{TOKEN}/getUpdates`).then(r => r.json());
+        const upd = await fetch(API_BASE + "/getUpdates").then(r => r.json());
         const chatId = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) ? tg.initDataUnsafe.user.id : (upd.result && upd.result.length ? upd.result[upd.result.length - 1].message.chat.id : null);
         if (!chatId) return alert("Сначала напишите любое слово боту @Toner18shop_bot!");
 
-        await fetch(`https://telegram.org{TOKEN}/sendMessage`, {
+        const res = await fetch(API_BASE + "/sendMessage", {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ chat_id: chatId, text: text })
         });
-        alert("Заказ отправлен!");
-        cart = {}; render(); update();
+        if (res.ok) {
+          alert("✅ Заказ отправлен в бота!");
+          cart = {}; render(); update();
+        } else {
+          alert("Напишите любое слово боту @Toner18shop_bot в личку, чтобы он мог прислать вам заказ.");
+        }
       } catch (e) {
         alert("Ошибка: " + e.message);
       }
