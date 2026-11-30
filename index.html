@@ -4,7 +4,6 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Мой Магазин</title>
-  <!-- Исправлена ссылка на скрипт Telegram WebApp -->
   <script src="https://telegram.org"></script>
   <style>
     body { font-family: -apple-system, sans-serif; background: #ffffff; color: #000000; margin: 0; padding: 16px; padding-bottom: 100px; }
@@ -18,7 +17,6 @@
     .counter button { background: #3390ec; color: #fff; border: none; width: 32px; height: 32px; font-size: 18px; font-weight: bold; cursor: pointer; }
     .counter span { font-weight: 600; font-size: 14px; }
     
-    /* Блок оформления доставки */
     .delivery-box { margin-top: 20px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px; display: none; }
     .delivery-box h3 { margin: 0 0 10px; font-size: 16px; }
     .radio-group { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
@@ -34,7 +32,6 @@
 
   <div class="grid" id="catalog"></div>
 
-  <!-- Блок выбора способа получения -->
   <div class="delivery-box" id="delivery-box">
     <h3>Способ получения</h3>
     <div class="radio-group">
@@ -59,10 +56,17 @@
   </div>
 
   <script>
+    // =========================================================================
+    // 1. ВСТАВЬТЕ ТОКЕН БОТА МЕЖДУ КАВЫЧЕК (вместо русских букв):
+    const BOT_TOKEN = 9080423833:AAHiWyokQhI6qOObX-J-DMmuUdyDHm62d9s; //
+
+    // 2. ВСТАВЬТЕ ВАШ ЦИФРОВОЙ ID МЕЖДУ КАВЫЧЕК (вместо русских букв):
+    const ADMIN_ID = Toner18shop_bot; //
+    // =========================================================================
+
     const tg = window.Telegram ? window.Telegram.WebApp : null;
     if (tg) { tg.expand(); }
 
-    // Исправлена картинка (убраны ломающие кавычки) и добавлены "см"
     const products = [
       { 
         id: 1, 
@@ -140,7 +144,7 @@
       }
     }
 
-    function sendOrder() {
+    async function sendOrder() {
       const method = document.querySelector('input[name="delivery"]:checked').value;
       const address = document.getElementById('cdek-address').value.trim();
       const phone = document.getElementById('client-phone').value.trim();
@@ -158,28 +162,50 @@
       let total = 0;
       for (let id in cart) {
         const item = products.find(p => p.id == id);
-        orderList.push(`${item.name} x${cart[id]} (${item.price * cart[id]} ₽)`);
+        orderList.push(`• ${item.name} — ${cart[id]} шт. (${item.price * cart[id]} ₽)`);
         total += item.price * cart[id];
       }
 
-      const payload = {
-        items: orderList,
-        total: total,
-        delivery: method,
-        address: method === 'СДЭК' ? address : 'Самовывоз',
-        phone: phone
-      };
+      let clientName = "Неизвестно";
+      if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) {
+        const u = tg.initDataUnsafe.user;
+        clientName = `${u.first_name || ''} ${u.last_name || ''} ${u.username ? '(@' + u.username + ')' : ''}`.trim();
+      }
 
-      if (tg && tg.initData) {
-        tg.sendData(JSON.stringify(payload));
-      } else {
-        alert(
-          "Заказ сформирован:\n" + 
-          orderList.join("\n") + 
-          `\nСпособ получения: ${payload.address}` +
-          `\nТелефон: ${phone}` +
-          `\nИтого за товар: ${total} ₽`
-        );
+      const text = `🛒 Новый заказ!\n\n` +
+                   `👤 Клиент: ${clientName}\n` +
+                   `📞 Телефон: ${phone}\n` +
+                   `🚚 Доставка: ${method === 'СДЭК' ? 'СДЭК (' + address + ')' : 'Самовывоз'}\n\n` +
+                   `📦 Товары:\n${orderList.join('\n')}\n\n` +
+                   `💰 Итого: ${total} ₽`;
+
+      const btn = document.getElementById('checkout-btn');
+      btn.disabled = true;
+      btn.innerText = "Отправка заказа...";
+
+      try {
+        const response = await fetch(`https://telegram.org{BOT_TOKEN}/sendMessage`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            chat_id: ADMIN_ID,
+            text: text
+          })
+        });
+
+        if (response.ok) {
+          alert("✅ Заказ отправлен! Мы скоро свяжемся с вами.");
+          cart = {};
+          renderCatalog();
+          updateBar();
+          if (tg) tg.close();
+        } else {
+          alert("Ошибка при отправке. Проверьте, запущен ли бот (нажмите /start в диалоге с ботом).");
+        }
+      } catch (e) {
+        alert("Ошибка сети при отправке заказа.");
+      } finally {
+        btn.disabled = false;
       }
     }
 
