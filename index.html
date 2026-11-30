@@ -15,13 +15,9 @@
     .price-row { display: flex; align-items: center; justify-content: space-between; margin-top: 4px; }
     .price { font-size: 18px; font-weight: 700; color: #111; }
     .btn-add { background: #3390ec; color: #fff; border: none; border-radius: 8px; padding: 12px 18px; font-weight: 600; font-size: 14px; cursor: pointer; }
-    
-    /* Корзина */
     .cart-box { margin-top: 20px; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px; display: none; max-width: 500px; margin-left: auto; margin-right: auto; }
     .cart-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #f1f5f9; font-size: 13px; }
     .del-btn { background: #ef4444; color: #fff; border: none; border-radius: 6px; padding: 4px 8px; font-size: 12px; cursor: pointer; margin-left: 8px; }
-
-    /* Доставка */
     .delivery-box { margin-top: 16px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px; display: none; max-width: 500px; margin-left: auto; margin-right: auto; }
     .input-field { width: 100%; box-sizing: border-box; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; margin-top: 8px; }
     .checkout-bar { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; padding: 12px 16px; box-shadow: 0 -2px 10px rgba(0,0,0,0.1); display: none; }
@@ -29,14 +25,8 @@
   </style>
 </head>
 <body>
-
   <div class="grid" id="catalog"></div>
-
-  <div class="cart-box" id="cart-box">
-    <b>Ваш заказ:</b>
-    <div id="cart-items"></div>
-  </div>
-
+  <div class="cart-box" id="cart-box"><b>Ваш заказ:</b><div id="cart-items"></div></div>
   <div class="delivery-box" id="delivery-box">
     <b>Способ получения:</b><br><br>
     <label><input type="radio" name="delivery" value="Самовывоз" checked onchange="toggleAddr()"> Самовывоз</label><br><br>
@@ -44,189 +34,65 @@
     <input type="text" id="addr" class="input-field" style="display:none;" placeholder="Город и адрес ПВЗ СДЭК">
     <input type="tel" id="phone" class="input-field" placeholder="Ваш телефон для связи">
   </div>
-
-  <div class="checkout-bar" id="bar">
-    <button class="checkout-btn" id="btn" onclick="sendOrder()">Оформить заказ</button>
-  </div>
-
+  <div class="checkout-bar" id="bar"><button class="checkout-btn" id="btn" onclick="sendOrder()">Оформить заказ</button></div>
   <script>
     const TOKEN = "9080423833:AAHiWyokQhI6qOObX-J-DMmuUdyDHm62d9s";
-    const MY_ID = ""; // Впишите сюда ваши цифры
+    const MY_ID = "";
     const API_BASE = "https://" + "api.telegram.org" + "/bot" + TOKEN;
-
-    // НАСТРОЙКА ПЛЕНОК И ЦЕН:
     const films = [
-      {
-        id: 1,
-        title: "Тонировка Quantum PHP",
-        label: "Тонировка Quantum PHP",
-        percents: ["5%", "15%", "20%", "35%", "50%"],
-        prices: {
-          lob: 956,      // Цена за лобовое (100х150 см)
-          bok: 1200,     // Цена за боковые (укажите вашу)
-          pogon: 850     // Цена за 1 погонный метр (укажите вашу)
-        }
-      }
+      { id: 1, title: "Тонировка Quantum PHP", label: "Тонировка Quantum PHP", percents: ["5%", "15%", "20%", "35%", "50%"], prices: { lob: 956, bok: 1200, pogon: 850 } }
     ];
-
-    let cart = [];
-    let isSending = false;
-
+    let cart = [], isSending = false;
     function renderCatalog() {
       const box = document.getElementById('catalog');
       box.innerHTML = '';
       films.forEach(f => {
-        const percentOpts = f.percents.map(p => `<option value="${p}">${p}</option>`).join('');
-        box.innerHTML += `
-          <div class="card">
-            <div class="photo-box" id="label-${f.id}">${f.label} 5%</div>
-            <div class="title">${f.title}</div>
-            
-            <div>
-              <span class="select-label">Светопропускание:</span>
-              <select class="select-box" id="pct-${f.id}" onchange="recalc(${f.id})">
-                ${percentOpts}
-              </select>
-            </div>
-
-            <div>
-              <span class="select-label">Вариант нарезки / размер:</span>
-              <select class="select-box" id="cut-${f.id}" onchange="recalc(${f.id})">
-                <option value="lob">На лобовое (100×150 см) — ${f.prices.lob} ₽</option>
-                <option value="bok">На боковые стекла — ${f.prices.bok} ₽</option>
-                <option value="pogon">Погонными метрами — ${f.prices.pogon} ₽ / м</option>
-              </select>
-            </div>
-
-            <div id="meters-wrap-${f.id}" style="display:none;">
-              <span class="select-label">Количество погонных метров:</span>
-              <input type="number" id="meters-${f.id}" class="meter-input" value="1" min="0.5" step="0.5" oninput="recalc(${f.id})">
-            </div>
-
-            <div class="price-row">
-              <div class="price" id="price-${f.id}">${f.prices.lob} ₽</div>
-              <button class="btn-add" onclick="addToCart(${f.id})">В корзину</button>
-            </div>
-          </div>
-        `;
+        const opts = f.percents.map(p => `<option value="${p}">${p}</option>`).join('');
+        box.innerHTML += `<div class="card"><div class="photo-box" id="label-${f.id}">${f.label} 5%</div><div class="title">${f.title}</div><div><span class="select-label">Светопропускание:</span><select class="select-box" id="pct-${f.id}" onchange="recalc(${f.id})">${opts}</select></div><div><span class="select-label">Вариант нарезки / размер:</span><select class="select-box" id="cut-${f.id}" onchange="recalc(${f.id})"><option value="lob">На лобовое (100×150 см) — ${f.prices.lob} ₽</option><option value="bok">На боковые стекла — ${f.prices.bok} ₽</option><option value="pogon">Погонными метрами — ${f.prices.pogon} ₽ / м</option></select></div><div id="meters-wrap-${f.id}" style="display:none;"><span class="select-label">Количество метров:</span><input type="number" id="meters-${f.id}" class="meter-input" value="1" min="0.5" step="0.5" oninput="recalc(${f.id})"></div><div class="price-row"><div class="price" id="price-${f.id}">${f.prices.lob} ₽</div><button class="btn-add" onclick="addToCart(${f.id})">В корзину</button></div></div>`;
       });
     }
-
     function recalc(id) {
-      const f = films.find(x => x.id === id);
-      const pct = document.getElementById(`pct-${id}`).value;
-      const cut = document.getElementById(`cut-${id}`).value;
-      const metersWrap = document.getElementById(`meters-wrap-${id}`);
-      const metersVal = parseFloat(document.getElementById(`meters-${id}`).value) || 1;
-
+      const f = films.find(x => x.id === id), pct = document.getElementById(`pct-${id}`).value, cut = document.getElementById(`cut-${id}`).value, wrap = document.getElementById(`meters-wrap-${id}`), m = parseFloat(document.getElementById(`meters-${id}`).value) || 1;
       document.getElementById(`label-${id}`).innerText = `${f.label} ${pct}`;
-
-      let finalPrice = 0;
-      if (cut === 'lob') {
-        metersWrap.style.display = 'none';
-        finalPrice = f.prices.lob;
-      } else if (cut === 'bok') {
-        metersWrap.style.display = 'none';
-        finalPrice = f.prices.bok;
-      } else {
-        metersWrap.style.display = 'block';
-        finalPrice = Math.round(f.prices.pogon * metersVal);
-      }
-
-      document.getElementById(`price-${id}`).innerText = `${finalPrice} ₽`;
+      let p = cut === 'lob' ? f.prices.lob : (cut === 'bok' ? f.prices.bok : Math.round(f.prices.pogon * m));
+      wrap.style.display = cut === 'pogon' ? 'block' : 'none';
+      document.getElementById(`price-${id}`).innerText = `${p} ₽`;
     }
-
     function addToCart(id) {
-      const f = films.find(x => x.id === id);
-      const pct = document.getElementById(`pct-${id}`).value;
-      const cut = document.getElementById(`cut-${id}`).value;
-      const metersVal = parseFloat(document.getElementById(`meters-${id}`).value) || 1;
-
-      let cutName = "";
-      let price = 0;
-      if (cut === 'lob') {
-        cutName = "на лобовое (100×150 см)";
-        price = f.prices.lob;
-      } else if (cut === 'bok') {
-        cutName = "на боковые стекла";
-        price = f.prices.bok;
-      } else {
-        cutName = `погонными метрами (${metersVal} м)`;
-        price = Math.round(f.prices.pogon * metersVal);
-      }
-
-      cart.push({
-        desc: `${f.title} ${pct}, ${cutName}`,
-        price: price
-      });
-
+      const f = films.find(x => x.id === id), pct = document.getElementById(`pct-${id}`).value, cut = document.getElementById(`cut-${id}`).value, m = parseFloat(document.getElementById(`meters-${id}`).value) || 1;
+      let name = cut === 'lob' ? "на лобовое (100×150 см)" : (cut === 'bok' ? "на боковые стекла" : `погонными метрами (${m} м)`);
+      let p = cut === 'lob' ? f.prices.lob : (cut === 'bok' ? f.prices.bok : Math.round(f.prices.pogon * m));
+      cart.push({ desc: `${f.title} ${pct}, ${name}`, price: p });
       renderCart();
     }
-
-    function removeFromCart(index) {
-      cart.splice(index, 1);
-      renderCart();
-    }
-
+    function removeFromCart(i) { cart.splice(i, 1); renderCart(); }
     function renderCart() {
-      const cartBox = document.getElementById('cart-box');
-      const itemsDiv = document.getElementById('cart-items');
-      const bar = document.getElementById('bar');
-      const delBox = document.getElementById('delivery-box');
-
-      if (cart.length === 0) {
-        cartBox.style.display = 'none';
-        bar.style.display = 'none';
-        delBox.style.display = 'none';
-        return;
-      }
-
-      cartBox.style.display = 'block';
-      bar.style.display = 'block';
-      delBox.style.display = 'block';
-
-      let sum = 0;
-      itemsDiv.innerHTML = '';
-      cart.forEach((item, idx) => {
-        sum += item.price;
-        itemsDiv.innerHTML += `
-          <div class="cart-item">
-            <span>${item.desc} — <b>${item.price} ₽</b></span>
-            <button class="del-btn" onclick="removeFromCart(${idx})">✕</button>
-          </div>
-        `;
-      });
-
+      const cBox = document.getElementById('cart-box'), iDiv = document.getElementById('cart-items'), bar = document.getElementById('bar'), dBox = document.getElementById('delivery-box');
+      const show = cart.length > 0 ? 'block' : 'none';
+      cBox.style.display = bar.style.display = dBox.style.display = show;
+      if (!cart.length) return;
+      let sum = 0; iDiv.innerHTML = '';
+      cart.forEach((it, idx) => { sum += it.price; iDiv.innerHTML += `<div class="cart-item"><span>${it.desc} — <b>${it.price} ₽</b></span><button class="del-btn" onclick="removeFromCart(${idx})">✕</button></div>`; });
       document.getElementById('btn').innerText = `Оформить заказ на ${sum} ₽`;
     }
-
-    function toggleAddr() {
-      const val = document.querySelector('input[name="delivery"]:checked').value;
-      document.getElementById('addr').style.display = (val === 'СДЭК') ? 'block' : 'none';
-    }
-
+    function toggleAddr() { document.getElementById('addr').style.display = document.querySelector('input[name="delivery"]:checked').value === 'СДЭК' ? 'block' : 'none'; }
     async function sendOrder() {
       if (isSending) return;
-      const method = document.querySelector('input[name="delivery"]:checked').value;
-      const addr = document.getElementById('addr').value.trim();
-      const phone = document.getElementById('phone').value.trim();
-      if (!phone) return alert("Введите телефон");
-      if (method === 'СДЭК' && !addr) return alert("Введите адрес СДЭК");
-
-      isSending = true;
-      const btn = document.getElementById('btn');
-      btn.disabled = true;
-      btn.innerText = "Отправка...";
-
-      let sum = 0;
-      const list = cart.map((item, i) => {
-        sum += item.price;
-        return `${i + 1}. ${item.desc} — ${item.price} ₽`;
-      });
-
-      const text = `Новый заказ!\nТелефон: ${phone}\nДоставка: ${method} ${addr}\n\nСостав заказа:\n${list.join('\n')}\n\nИтого: ${sum} ₽`;
-
+      const m = document.querySelector('input[name="delivery"]:checked').value, addr = document.getElementById('addr').value.trim(), ph = document.getElementById('phone').value.trim();
+      if (!ph) return alert("Введите телефон");
+      if (m === 'СДЭК' && !addr) return alert("Введите адрес СДЭК");
+      isSending = true; const btn = document.getElementById('btn'); btn.disabled = true; btn.innerText = "Отправка...";
+      let sum = 0; const list = cart.map((it, i) => { sum += it.price; return `${i + 1}. ${it.desc} — ${it.price} ₽`; });
+      const text = `Новый заказ!\nТелефон: ${ph}\nДоставка: ${m} ${addr}\n\nСостав:\n${list.join('\n')}\n\nИтого: ${sum} ₽`;
       try {
-        let targetId = MY_ID;
-        if (!targetId) {
-          const upd = await fetch(API_BASE + "/getUpdates").then(r => r.json());
+        let tid = MY_ID;
+        if (!tid) { const u = await fetch(API_BASE + "/getUpdates").then(r => r.json()); tid = (u.result && u.result.length) ? u.result[u.result.length - 1].message.chat.id : null; }
+        if (!tid) return alert("Напишите любое слово боту @Toner18shop_bot!");
+        const res = await fetch(API_BASE + "/sendMessage", { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chat_id: tid, text: text }) });
+        if (res.ok) { alert(MY_ID ? "✅ Заказ отправлен!" : "✅ Заказ отправлен! Ваш ID: " + tid); cart = []; renderCart(); }
+      } catch (e) { alert("Ошибка: " + e.message); } finally { isSending = false; btn.disabled = false; renderCart(); }
+    }
+    renderCatalog();
+  </script>
+</body>
+</html>
