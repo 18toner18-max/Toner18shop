@@ -38,7 +38,7 @@
 
   <script>
     const TOKEN = "9080423833:AAHiWyokQhI6qOObX-J-DMmuUdyDHm62d9s";
-    const MY_ID = ""; // Сюда потом впишем ваши цифры, чтобы заказы шли только вам
+    const MY_ID = "";
     const API_BASE = "https://" + "api.telegram.org" + "/bot" + TOKEN;
 
     const products = [
@@ -51,6 +51,7 @@
     ];
 
     let cart = {};
+    let isSending = false;
 
     function render() {
       const box = document.getElementById('catalog');
@@ -85,11 +86,17 @@
     }
 
     async function sendOrder() {
+      if (isSending) return;
       const method = document.querySelector('input[name="delivery"]:checked').value;
       const addr = document.getElementById('addr').value.trim();
       const phone = document.getElementById('phone').value.trim();
       if (!phone) return alert("Введите телефон");
       if (method === 'СДЭК' && !addr) return alert("Введите адрес СДЭК");
+
+      isSending = true;
+      const btn = document.getElementById('btn');
+      btn.disabled = true;
+      btn.innerText = "Отправка...";
 
       let list = [];
       let sum = 0;
@@ -107,7 +114,10 @@
           const upd = await fetch(API_BASE + "/getUpdates").then(r => r.json());
           targetId = (upd.result && upd.result.length) ? upd.result[upd.result.length - 1].message.chat.id : null;
         }
-        if (!targetId) return alert("Сначала напишите любое слово боту @Toner18shop_bot!");
+        if (!targetId) {
+          alert("Сначала напишите любое слово боту @Toner18shop_bot!");
+          return;
+        }
 
         const res = await fetch(API_BASE + "/sendMessage", {
           method: 'POST',
@@ -126,6 +136,10 @@
         }
       } catch (e) {
         alert("Ошибка: " + e.message);
+      } finally {
+        isSending = false;
+        btn.disabled = false;
+        update();
       }
     }
 
