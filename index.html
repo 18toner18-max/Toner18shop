@@ -8,7 +8,7 @@
     body { font-family: sans-serif; background: #fff; color: #000; margin: 0; padding: 16px; padding-bottom: 90px; }
     .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .card { background: #f4f4f5; border-radius: 12px; padding: 10px; display: flex; flex-direction: column; justify-content: space-between; }
-    .photo-box { width: 100%; height: 120px; border-radius: 8px; background: #3390ec; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 16px; text-align: center; }
+    .photo-box { width: 100%; height: 120px; border-radius: 8px; background: #3390ec; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 15px; text-align: center; padding: 8px; box-sizing: border-box; }
     .title { font-weight: 600; font-size: 14px; margin: 8px 0 4px; }
     .price { font-size: 14px; color: #555; margin-bottom: 8px; }
     .btn-add { background: #3390ec; color: #fff; border: none; border-radius: 8px; padding: 10px; font-weight: 600; cursor: pointer; width: 100%; }
@@ -38,10 +38,16 @@
 
   <script>
     const TOKEN = "9080423833:AAHiWyokQhI6qOObX-J-DMmuUdyDHm62d9s";
+    const MY_ID = ""; // Сюда потом впишем ваши цифры, чтобы заказы шли только вам
     const API_BASE = "https://" + "api.telegram.org" + "/bot" + TOKEN;
 
     const products = [
-      { id: 1, name: "Quantum PHP лоб 100×150 см", price: 956, label: "Quantum PHP" }
+      { 
+        id: 1, 
+        name: "Тонировка Quantum PHP на лобовое 35% 100×150 см", 
+        price: 956, 
+        label: "Тонировка Quantum PHP 35%" 
+      }
     ];
 
     let cart = {};
@@ -96,17 +102,24 @@
       const text = `Новый заказ!\nТелефон: ${phone}\nДоставка: ${method} ${addr}\nТовары:\n${list.join('\n')}\nИтого: ${sum} ₽`;
 
       try {
-        const upd = await fetch(API_BASE + "/getUpdates").then(r => r.json());
-        const chatId = (upd.result && upd.result.length) ? upd.result[upd.result.length - 1].message.chat.id : null;
-        if (!chatId) return alert("Сначала напишите любое слово боту @Toner18shop_bot!");
+        let targetId = MY_ID;
+        if (!targetId) {
+          const upd = await fetch(API_BASE + "/getUpdates").then(r => r.json());
+          targetId = (upd.result && upd.result.length) ? upd.result[upd.result.length - 1].message.chat.id : null;
+        }
+        if (!targetId) return alert("Сначала напишите любое слово боту @Toner18shop_bot!");
 
         const res = await fetch(API_BASE + "/sendMessage", {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ chat_id: chatId, text: text })
+          body: JSON.stringify({ chat_id: targetId, text: text })
         });
         if (res.ok) {
-          alert("✅ Заказ отправлен в бота!");
+          if (!MY_ID) {
+            alert("✅ Заказ отправлен! Ваш номер для закрепления заказов: " + targetId);
+          } else {
+            alert("✅ Заказ отправлен! Мы скоро свяжемся с вами.");
+          }
           cart = {}; render(); update();
         } else {
           alert("Напишите любое слово боту @Toner18shop_bot в личку.");
