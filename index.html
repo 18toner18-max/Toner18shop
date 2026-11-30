@@ -5,23 +5,22 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Мой Магазин</title>
   <style>
-    body { font-family: sans-serif; background: #fff; color: #000; margin: 0; padding: 16px; padding-bottom: 100px; }
-    .grid { display: grid; grid-template-columns: 1fr; gap: 16px; max-width: 500px; margin: 0 auto; }
-    .card { background: #f4f4f5; border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
-    .photo-box { width: 100%; height: 140px; border-radius: 10px; background: #3390ec; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 18px; text-align: center; padding: 10px; box-sizing: border-box; }
-    .title { font-weight: 700; font-size: 16px; }
-    .select-label { font-size: 12px; color: #555; margin-bottom: 3px; display: block; }
-    .select-box, .meter-input { width: 100%; box-sizing: border-box; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; background: #fff; }
-    .price-row { display: flex; align-items: center; justify-content: space-between; margin-top: 4px; }
-    .price { font-size: 18px; font-weight: 700; color: #111; }
-    .btn-add { background: #3390ec; color: #fff; border: none; border-radius: 8px; padding: 12px 18px; font-weight: 600; font-size: 14px; cursor: pointer; }
-    .cart-box { margin-top: 20px; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px; display: none; max-width: 500px; margin-left: auto; margin-right: auto; }
-    .cart-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #f1f5f9; font-size: 13px; }
-    .del-btn { background: #ef4444; color: #fff; border: none; border-radius: 6px; padding: 4px 8px; font-size: 12px; cursor: pointer; margin-left: 8px; }
-    .delivery-box { margin-top: 16px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px; display: none; max-width: 500px; margin-left: auto; margin-right: auto; }
-    .input-field { width: 100%; box-sizing: border-box; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; margin-top: 8px; }
-    .checkout-bar { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; padding: 12px 16px; box-shadow: 0 -2px 10px rgba(0,0,0,0.1); display: none; }
-    .checkout-btn { background: #22c55e; color: #fff; border: none; border-radius: 10px; padding: 14px; font-size: 16px; font-weight: bold; width: 100%; max-width: 500px; display: block; margin: 0 auto; cursor: pointer; }
+    body { font-family: sans-serif; background: #fff; color: #000; margin: 0; padding: 12px; padding-bottom: 100px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .card { background: #f4f4f5; border-radius: 12px; padding: 10px; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; }
+    .photo-box { width: 100%; height: 105px; border-radius: 8px; background: #3390ec; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 13px; text-align: center; padding: 6px; box-sizing: border-box; line-height: 1.25; }
+    .title { font-weight: 700; font-size: 13px; line-height: 1.2; }
+    .select-box, .meter-input { width: 100%; box-sizing: border-box; padding: 7px; border: 1px solid #cbd5e1; border-radius: 7px; font-size: 12px; background: #fff; }
+    .hint-box { font-size: 11px; color: #475569; background: #e2e8f0; padding: 5px 7px; border-radius: 6px; line-height: 1.3; }
+    .price { font-size: 15px; font-weight: 700; color: #111; margin-top: 2px; }
+    .btn-add { background: #3390ec; color: #fff; border: none; border-radius: 8px; padding: 9px; font-weight: 600; font-size: 13px; cursor: pointer; width: 100%; }
+    .cart-box { margin-top: 16px; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px; display: none; }
+    .cart-item { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-bottom: 1px solid #f1f5f9; font-size: 12px; }
+    .del-btn { background: #ef4444; color: #fff; border: none; border-radius: 5px; padding: 3px 7px; font-size: 11px; cursor: pointer; margin-left: 6px; }
+    .delivery-box { margin-top: 12px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px; display: none; font-size: 13px; }
+    .input-field { width: 100%; box-sizing: border-box; padding: 9px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 13px; margin-top: 8px; }
+    .checkout-bar { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; padding: 10px 12px; box-shadow: 0 -2px 10px rgba(0,0,0,0.1); display: none; }
+    .checkout-btn { background: #22c55e; color: #fff; border: none; border-radius: 10px; padding: 13px; font-size: 15px; font-weight: bold; width: 100%; cursor: pointer; }
   </style>
 </head>
 <body>
@@ -47,20 +46,22 @@
       const box = document.getElementById('catalog');
       box.innerHTML = '';
       films.forEach(f => {
-        const opts = f.percents.map(p => `<option value="${p}">${p}</option>`).join('');
-        box.innerHTML += `<div class="card"><div class="photo-box" id="label-${f.id}">${f.label} 5%</div><div class="title">${f.title}</div><div><span class="select-label">Светопропускание:</span><select class="select-box" id="pct-${f.id}" onchange="recalc(${f.id})">${opts}</select></div><div><span class="select-label">Вариант нарезки / размер:</span><select class="select-box" id="cut-${f.id}" onchange="recalc(${f.id})"><option value="lob">На лобовое (100×150 см) — ${f.prices.lob} ₽</option><option value="bok">На боковые стекла (50×100 см, 2 шт.) — ${f.prices.bok} ₽</option><option value="pogon">Погонными метрами — ${f.prices.pogon} ₽ / м</option></select></div><div id="meters-wrap-${f.id}" style="display:none;"><span class="select-label">Количество метров:</span><input type="number" id="meters-${f.id}" class="meter-input" value="1" min="0.5" step="0.5" oninput="recalc(${f.id})"></div><div class="price-row"><div class="price" id="price-${f.id}">${f.prices.lob} ₽</div><button class="btn-add" onclick="addToCart(${f.id})">В корзину</button></div></div>`;
+        const opts = f.percents.map(p => `<option value="${p}">${p} светопропускание</option>`).join('');
+        box.innerHTML += `<div class="card"><div><div class="photo-box" id="label-${f.id}">${f.label} 5%</div><div class="title" style="margin:6px 0;">${f.title}</div><select class="select-box" style="margin-bottom:5px;" id="pct-${f.id}" onchange="recalc(${f.id})">${opts}</select><select class="select-box" id="cut-${f.id}" onchange="recalc(${f.id})"><option value="lob">На лобовое</option><option value="bok">На боковые (2 шт.)</option><option value="pogon">Погонными метрами</option></select><div class="hint-box" style="margin-top:5px;" id="hint-${f.id}">Размер: 100×150 см<br>Цена: ${f.prices.lob} ₽</div><div id="meters-wrap-${f.id}" style="display:none;margin-top:5px;"><input type="number" id="meters-${f.id}" class="meter-input" value="1" min="0.5" step="0.5" placeholder="Метров" oninput="recalc(${f.id})"></div></div><div><div class="price" id="price-${f.id}">${f.prices.lob} ₽</div><button class="btn-add" style="margin-top:6px;" onclick="addToCart(${f.id})">В корзину</button></div></div>`;
       });
     }
     function recalc(id) {
-      const f = films.find(x => x.id === id), pct = document.getElementById(`pct-${id}`).value, cut = document.getElementById(`cut-${id}`).value, wrap = document.getElementById(`meters-wrap-${id}`), m = parseFloat(document.getElementById(`meters-${id}`).value) || 1;
+      const f = films.find(x => x.id === id), pct = document.getElementById(`pct-${id}`).value, cut = document.getElementById(`cut-${id}`).value, wrap = document.getElementById(`meters-wrap-${id}`), hint = document.getElementById(`hint-${id}`), m = parseFloat(document.getElementById(`meters-${id}`).value) || 1;
       document.getElementById(`label-${id}`).innerText = `${f.label} ${pct}`;
-      let p = cut === 'lob' ? f.prices.lob : (cut === 'bok' ? f.prices.bok : Math.round(f.prices.pogon * m));
-      wrap.style.display = cut === 'pogon' ? 'block' : 'none';
+      let p = 0;
+      if (cut === 'lob') { wrap.style.display = 'none'; p = f.prices.lob; hint.innerHTML = `Размер: 100×150 см<br>Цена: ${f.prices.lob} ₽`; }
+      else if (cut === 'bok') { wrap.style.display = 'none'; p = f.prices.bok; hint.innerHTML = `Размер: 50×100 см (2 шт.)<br>Цена: ${f.prices.bok} ₽`; }
+      else { wrap.style.display = 'block'; p = Math.round(f.prices.pogon * m); hint.innerHTML = `Ширина рулона: 152 см<br>Цена за 1 м: ${f.prices.pogon} ₽`; }
       document.getElementById(`price-${id}`).innerText = `${p} ₽`;
     }
     function addToCart(id) {
       const f = films.find(x => x.id === id), pct = document.getElementById(`pct-${id}`).value, cut = document.getElementById(`cut-${id}`).value, m = parseFloat(document.getElementById(`meters-${id}`).value) || 1;
-      let name = cut === 'lob' ? "на лобовое (100×150 см)" : (cut === 'bok' ? "на боковые стекла" : `погонными метрами (${m} м)`);
+      let name = cut === 'lob' ? "лобовое (100×150 см)" : (cut === 'bok' ? "боковые (50×100 см, 2 шт.)" : `погон (${m} м)`);
       let p = cut === 'lob' ? f.prices.lob : (cut === 'bok' ? f.prices.bok : Math.round(f.prices.pogon * m));
       cart.push({ desc: `${f.title} ${pct}, ${name}`, price: p });
       renderCart();
