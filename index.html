@@ -40,7 +40,7 @@
     const MY_ID = "";
     const API_BASE = "https://" + "api.telegram.org" + "/bot" + TOKEN;
     const films = [
-      { id: 1, title: "Тонировка Quantum PHP", label: "Тонировка Quantum PHP", percents: ["5%", "15%", "20%", "35%", "50%"], prices: { lob: 956, bok: 1200, pogon: 850 } }
+      { id: 1, title: "Тонировка Quantum PHP", label: "Тонировка Quantum PHP", percents: ["5%", "15%", "20%", "35%", "50%"], prices: { lob: 956, bok: 638, pogon: 869 } }
     ];
     let cart = [], isSending = false;
     function renderCatalog() {
@@ -48,7 +48,7 @@
       box.innerHTML = '';
       films.forEach(f => {
         const opts = f.percents.map(p => `<option value="${p}">${p}</option>`).join('');
-        box.innerHTML += `<div class="card"><div class="photo-box" id="label-${f.id}">${f.label} 5%</div><div class="title">${f.title}</div><div><span class="select-label">Светопропускание:</span><select class="select-box" id="pct-${f.id}" onchange="recalc(${f.id})">${opts}</select></div><div><span class="select-label">Вариант нарезки / размер:</span><select class="select-box" id="cut-${f.id}" onchange="recalc(${f.id})"><option value="lob">На лобовое (100×150 см) — ${f.prices.lob} ₽</option><option value="bok">На боковые стекла — ${f.prices.bok} ₽</option><option value="pogon">Погонными метрами — ${f.prices.pogon} ₽ / м</option></select></div><div id="meters-wrap-${f.id}" style="display:none;"><span class="select-label">Количество метров:</span><input type="number" id="meters-${f.id}" class="meter-input" value="1" min="0.5" step="0.5" oninput="recalc(${f.id})"></div><div class="price-row"><div class="price" id="price-${f.id}">${f.prices.lob} ₽</div><button class="btn-add" onclick="addToCart(${f.id})">В корзину</button></div></div>`;
+        box.innerHTML += `<div class="card"><div class="photo-box" id="label-${f.id}">${f.label} 5%</div><div class="title">${f.title}</div><div><span class="select-label">Светопропускание:</span><select class="select-box" id="pct-${f.id}" onchange="recalc(${f.id})">${opts}</select></div><div><span class="select-label">Вариант нарезки / размер:</span><select class="select-box" id="cut-${f.id}" onchange="recalc(${f.id})"><option value="lob">На лобовое (100×150 см) — ${f.prices.lob} ₽</option><option value="bok">На боковые стекла (50×100 см, 2 шт.) — ${f.prices.bok} ₽</option><option value="pogon">Погонными метрами — ${f.prices.pogon} ₽ / м</option></select></div><div id="meters-wrap-${f.id}" style="display:none;"><span class="select-label">Количество метров:</span><input type="number" id="meters-${f.id}" class="meter-input" value="1" min="0.5" step="0.5" oninput="recalc(${f.id})"></div><div class="price-row"><div class="price" id="price-${f.id}">${f.prices.lob} ₽</div><button class="btn-add" onclick="addToCart(${f.id})">В корзину</button></div></div>`;
       });
     }
     function recalc(id) {
