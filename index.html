@@ -39,7 +39,8 @@
     const MY_ID = "";
     const API_BASE = "https://" + "api.telegram.org" + "/bot" + TOKEN;
     const films = [
-      { id: 1, title: "Тонировка Quantum PHP", label: "Тонировка Quantum PHP", percents: ["5%", "15%", "20%", "35%", "50%"], prices: { lob: 956, bok: 638, pogon: 869 } }
+      { id: 1, title: "Тонировка Quantum PHP", label: "Тонировка Quantum PHP", percents: ["5%", "15%", "20%", "35%", "50%"], prices: { lob: 956, bok: 638, pogon: 869 } },
+      { id: 2, title: "Тонировка NDFOS", label: "Тонировка NDFOS", percents: ["5%", "15%", "35%"], prices: { lob: 1348, bok: 898, pogon: 1225 } }
     ];
     let cart = [], isSending = false;
     function renderCatalog() {
