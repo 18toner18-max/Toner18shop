@@ -35,8 +35,7 @@
   </style>
 </head>
 <body>
-
-  <div class="dealer-bar" id="dealer-bar">
+  <div class="dealer-bar">
     <span id="dealer-status">Розничные цены</span>
     <button class="dealer-btn" id="dealer-toggle-btn" onclick="openModal()">Вход для дилеров</button>
   </div>
@@ -48,24 +47,21 @@
         <button class="tab active" id="tab-reg" onclick="switchTab('reg')">Регистрация</button>
         <button class="tab" id="tab-login" onclick="switchTab('login')">Уже есть пароль</button>
       </div>
-      
       <div id="form-reg">
         <input type="text" id="d-studio" class="input-field" placeholder="Название студии / автосервиса *">
         <input type="text" id="d-city" class="input-field" placeholder="Город *">
         <input type="text" id="d-name" class="input-field" placeholder="Ваше имя *">
         <input type="tel" id="d-phone" class="input-field" placeholder="Телефон *">
-        <input type="text" id="d-link" class="input-field" placeholder="Ссылка на ВК / ТГ / карты (по желанию)">
-        <button class="btn-add" style="margin-top:12px; background:#22c55e;" id="reg-btn" onclick="registerDealer()">Получить доступ (-15%)</button>
+        <input type="text" id="d-link" class="input-field" placeholder="Ссылка на ВК / ТГ / карты">
+        <button class="btn-add" style="margin-top:12px;background:#22c55e;" id="reg-btn" onclick="registerDealer()">Получить доступ (-15%)</button>
       </div>
-
       <div id="form-login" style="display:none;">
         <input type="text" id="l-studio" class="input-field" placeholder="Название студии *">
         <input type="tel" id="l-phone" class="input-field" placeholder="Телефон *">
         <input type="password" id="l-pass" class="input-field" placeholder="Пароль дилера *">
         <button class="btn-add" style="margin-top:12px;" onclick="loginDealer()">Войти</button>
       </div>
-
-      <button class="btn-add" style="margin-top:8px; background:#94a3b8;" onclick="closeModal()">Закрыть</button>
+      <button class="btn-add" style="margin-top:8px;background:#94a3b8;" onclick="closeModal()">Закрыть</button>
     </div>
   </div>
 
@@ -83,8 +79,7 @@
   <script>
     const TOKEN = "9080423833:AAH_1dN0WdBgYGIBlGEQvHcpwtWhCkYIJqM";
     const MY_ID = "745382163";
-    const API_BASE = "https://" + "api.telegram.org" + "/bot" + TOKEN;
-    
+    const API_BASE = "https://telegram.org" + TOKEN;
     const DEALER_DISCOUNT = 0.85;
     const DEALER_PASS = "toner18";
 
@@ -94,16 +89,13 @@
       { id: 3, title: "Тонировка Quantum CERAMIC", label: "Quantum CERAMIC", badge: "Хит", percents: ["3%", "5%", "15%", "20%", "35%", "50%", "70%"], prices: { lob: 1089, bok: 726, pogon: 990 } }
     ];
 
-    let cart = [], isSending = false;
-    let dealer = JSON.parse(localStorage.getItem('toner_dealer')) || null;
+    let cart = [], isSending = false, dealer = null;
+    try { dealer = JSON.parse(localStorage.getItem('toner_dealer')); } catch(e) {}
 
-    function getPrice(basePrice) {
-      return dealer ? Math.round(basePrice * DEALER_DISCOUNT) : basePrice;
-    }
-
-    function formatPriceHtml(basePrice) {
-      const finalPrice = getPrice(basePrice);
-      return dealer ? `${finalPrice} ₽ <span class="old-price">${basePrice} ₽</span>` : `${finalPrice} ₽`;
+    function getPrice(p) { return dealer ? Math.round(p * DEALER_DISCOUNT) : p; }
+    function formatPriceHtml(p) {
+      const fp = getPrice(p);
+      return dealer ? `${fp} ₽ <span class="old-price">${p} ₽</span>` : `${fp} ₽`;
     }
 
     function updateDealerUI() {
@@ -127,12 +119,11 @@
 
     function openModal() { document.getElementById('dealer-modal').style.display = 'flex'; }
     function closeModal() { document.getElementById('dealer-modal').style.display = 'none'; }
-
-    function switchTab(mode) {
-      document.getElementById('tab-reg').className = mode === 'reg' ? 'tab active' : 'tab';
-      document.getElementById('tab-login').className = mode === 'login' ? 'tab active' : 'tab';
-      document.getElementById('form-reg').style.display = mode === 'reg' ? 'block' : 'none';
-      document.getElementById('form-login').style.display = mode === 'login' ? 'block' : 'none';
+    function switchTab(m) {
+      document.getElementById('tab-reg').className = m === 'reg' ? 'tab active' : 'tab';
+      document.getElementById('tab-login').className = m === 'login' ? 'tab active' : 'tab';
+      document.getElementById('form-reg').style.display = m === 'reg' ? 'block' : 'none';
+      document.getElementById('form-login').style.display = m === 'login' ? 'block' : 'none';
     }
 
     async function registerDealer() {
@@ -141,15 +132,11 @@
       const name = document.getElementById('d-name').value.trim();
       const phone = document.getElementById('d-phone').value.trim();
       const link = document.getElementById('d-link').value.trim();
-
       if (!studio || !city || !name || !phone) return alert("Заполните все обязательные поля (*)");
-
       const btn = document.getElementById('reg-btn');
       btn.disabled = true; btn.innerText = "Регистрация...";
-
-      const msg = `🔥 Новый дилер зарегистрировался!\nСтудия: ${studio}\nГород: ${city}\nИмя: ${name}\nТелефон: ${phone}\nСсылка: ${link || 'не указана'}`;
-
+      const msg = `🔥 Новый дилер!\nСтудия: ${studio}\nГород: ${city}\nИмя: ${name}\nТелефон: ${phone}\nСсылка: ${link || 'нет'}`;
       try {
-        await fetch(API_BASE + "/sendMessage", {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+        await fetch(API_BASE + "/sendMessage", { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chat_id: MY_ID, text: msg }) });
+      } catch (e) {}
+      dealer = { studio, city, name, phone, link };
