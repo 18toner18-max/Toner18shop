@@ -12,9 +12,13 @@
     .dbtn { background: #0f172a; color: #fff; border: none; border-radius: 7px; padding: 6px 10px; font-size: 12px; font-weight: 600; cursor: pointer; }
     .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 100; align-items: center; justify-content: center; padding: 16px; }
     .mbox { background: #fff; border-radius: 14px; padding: 16px; width: 100%; max-width: 340px; }
+    .acc { background: #0f172a; color: #fff; padding: 12px 14px; border-radius: 10px; font-weight: 700; font-size: 14px; margin-top: 8px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; user-select: none; }
+    .acc.open { background: #3390ec; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+    .panel { display: none; padding: 10px 0 6px 0; }
+    .panel.open { display: block; }
     .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .card { background: #f4f4f5; border-radius: 12px; padding: 10px; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; }
-    .photo { position: relative; width: 100%; height: 105px; border-radius: 8px; background: #3390ec; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 13px; text-align: center; padding: 6px; box-sizing: border-box; line-height: 1.25; }
+    .photo { position: relative; width: 100%; height: 95px; border-radius: 8px; background: #3390ec; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 13px; text-align: center; padding: 6px; box-sizing: border-box; line-height: 1.25; }
     .badge { position: absolute; top: 6px; left: 6px; background: #ef4444; color: #fff; font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 5px; }
     .title { font-weight: 700; font-size: 13px; line-height: 1.2; margin: 6px 0; }
     .sel, .inp { width: 100%; box-sizing: border-box; padding: 7px; border: 1px solid #cbd5e1; border-radius: 7px; font-size: 12px; background: #fff; margin-bottom: 5px; }
@@ -51,7 +55,7 @@
       </div>
     </div>
   </div>
-  <div class="grid" id="cat"></div>
+  <div id="cat"></div>
   <div class="box" id="cbox"><b>Ваш заказ:</b><div id="clist"></div></div>
   <div class="box" id="dbox">
     <b>Доставка:</b><br><br>
@@ -66,26 +70,27 @@
     const TOKEN = "9080423833:AAH_1dN0WdBgYGIBlGEQvHcpwtWhCkYIJqM";
     const MY_ID = "745382163";
     const API = "https://" + "api." + "telegram.org/bot" + TOKEN;
+    const DEALERS = { "ОПТ2027": "Дилер", "OPT2027": "Дилер" };
 
-    const DEALERS = {
-      "ОПТ2027": "Дилер",
-      "OPT2027": "Дилер"
-    };
-
-    const films = [
-      { id: 1, t: "Тонировка Quantum PHP", l: "Тонировка Quantum PHP", b: "", p: "5%,15%,20%,35%,50%", lob: 956, d_lob: 867, bok: 638, d_bok: 578, pog: 869, d_pog: 788 },
-      { id: 2, t: "Тонировка NDFOS", l: "Тонировка NDFOS", b: "", p: "5%,15%,35%", lob: 1348, d_lob: 1258, bok: 898, d_bok: 838, pog: 1225, d_pog: 1143 },
-      { id: 3, t: "Тонировка Quantum CERAMIC", l: "Quantum CERAMIC", b: "Хит", p: "3%,5%,15%,20%,35%,50%,70%", lob: 1089, d_lob: 1016, bok: 726, d_bok: 678, pog: 990, d_pog: 924 }
+    const cats = [
+      { id: "ton", title: "Тонировочные плёнки", open: true },
+      { id: "ppf", title: "Антигравийные плёнки", open: false },
+      { id: "tool", title: "Инструмент", open: false },
+      { id: "arch", title: "Архитектурные плёнки", open: false }
     ];
 
-    let cart = new Array(), busy = false;
-    let curD = localStorage.getItem("dName") || "";
+    // type: "film" (тонировка), "pog" (погонными метрами), "item" (штучный товар)
+    const items = [
+      { id: 1, cat: "ton", type: "film", t: "Тонировка Quantum PHP", l: "Quantum PHP", b: "", p: "5%,15%,20%,35%,50%", lob: 956, d_lob: 867, bok: 638, d_bok: 578, pog: 869, d_pog: 788 },
+      { id: 2, cat: "ton", type: "film", t: "Тонировка NDFOS", l: "NDFOS", b: "", p: "5%,15%,35%", lob: 1348, d_lob: 1258, bok: 898, d_bok: 838, pog: 1225, d_pog: 1143 },
+      { id: 3, cat: "ton", type: "film", t: "Тонировка Quantum CERAMIC", l: "Quantum CERAMIC", b: "Хит", p: "3%,5%,15%,20%,35%,50%,70%", lob: 1089, d_lob: 1016, bok: 726, d_bok: 678, pog: 990, d_pog: 924 },
+      { id: 4, cat: "ppf", type: "pog", t: "Полиуретан (пример)", l: "Полиуретан 190 мкм", b: "", info: "Ширина рулона: 152 см", pog: 3500, d_pog: 3000 },
+      { id: 5, cat: "tool", type: "item", t: "Гель для установки плёнки", l: "Установочный гель", b: "", info: "Концентрат для монтажа", price: 500, d_price: 420 },
+      { id: 6, cat: "tool", type: "item", t: "Выгонка (пример)", l: "Выгонка полиуретановая", b: "", info: "Для выгона воды", price: 350, d_price: 300 },
+      { id: 7, cat: "arch", type: "pog", t: "Архитектурная зеркальная (пример)", l: "Серебро 15%", b: "", info: "Ширина рулона: 152 см", pog: 1100, d_pog: 950 }
+    ];
 
-    const getP = (f, ct, m) => {
-      if (ct === "lob") return curD ? f.d_lob : f.lob;
-      if (ct === "bok") return curD ? f.d_bok : f.bok;
-      return Math.round((curD ? f.d_pog : f.pog) * m);
-    };
+    let cart = new Array(), busy = false, curD = localStorage.getItem("dName") || "";
     const pHtml = (r, d) => curD ? `<span class="old">${r} ₽</span>${d} ₽` : `${r} ₽`;
 
     function updTop() {
@@ -99,8 +104,7 @@
     function loginD() {
       const raw = document.getElementById("dcode").value.trim().toUpperCase();
       if (!raw || !DEALERS[raw]) return alert("❌ Неверный код! Оставьте заявку ниже, мы позвоним и выдадим код.");
-      curD = DEALERS[raw];
-      localStorage.setItem("dName", curD);
+      curD = DEALERS[raw]; localStorage.setItem("dName", curD);
       cart = new Array(); closeM(); updTop(); draw(); drawC();
       alert("✅ Включён дилерский прайс!");
     }
@@ -115,70 +119,77 @@
       if (ok) { closeM(); alert("✅ Заявка отправлена! Мы скоро позвоним вам для знакомства и выдадим код доступа."); }
     }
 
+    function togCat(id) {
+      const c = cats.find(x => x.id === id); c.open = !c.open;
+      document.getElementById("acc_" + id).className = "acc" + (c.open ? " open" : "");
+      document.getElementById("arr_" + id).textContent = c.open ? "▲" : "▼";
+      document.getElementById("pan_" + id).className = "panel" + (c.open ? " open" : "");
+    }
+
     function draw() {
-      const cat = document.getElementById("cat"); cat.innerHTML = "";
-      films.forEach(f => {
-        const opts = f.p.split(",").map(v => `<option value="${v}">${v}</option>`).join("");
-        const bd = f.b ? `<span class="badge">${f.b}</span>` : "";
-        const tx = f.id === 3 ? `${f.l} 3%<br>(85% защита от ИК)` : `${f.l} 5%`;
-        cat.innerHTML += `<div class="card"><div><div class="photo" id="lb${f.id}">${bd}${tx}</div><div class="title">${f.t}</div><select class="sel" id="pc${f.id}" onchange="calc(${f.id})">${opts}</select><select class="sel" id="ct${f.id}" onchange="calc(${f.id})"><option value="lob">На лобовое</option><option value="bok">На боковые (2 шт.)</option><option value="pog">Погонными метрами</option></select><div class="hint" id="hn${f.id}">Размер: 100×150 см<br>Цена: ${getP(f, "lob", 1)} ₽</div><div id="mw${f.id}" style="display:none;"><input type="number" id="mt${f.id}" class="inp" value="1" min="0.5" step="0.5" oninput="calc(${f.id})"></div></div><div><div class="price" id="pr${f.id}">${pHtml(f.lob, f.d_lob)}</div><button class="btn" onclick="add(${f.id})">В корзину</button></div></div>`;
+      const catBox = document.getElementById("cat"); catBox.innerHTML = "";
+      cats.forEach(c => {
+        const list = items.filter(x => x.cat === c.id);
+        let cards = "";
+        list.forEach(f => {
+          const bd = f.b ? `<span class="badge">${f.b}</span>` : "";
+          if (f.type === "film") {
+            const opts = f.p.split(",").map(v => `<option value="${v}">${v}</option>`).join("");
+            const tx = f.id === 3 ? `${f.l} 3%<br>(85% защита от ИК)` : `${f.l} 5%`;
+            const curP = curD ? f.d_lob : f.lob;
+            cards += `<div class="card"><div><div class="photo" id="lb${f.id}">${bd}${tx}</div><div class="title">${f.t}</div><select class="sel" id="pc${f.id}" onchange="calc(${f.id})">${opts}</select><select class="sel" id="ct${f.id}" onchange="calc(${f.id})"><option value="lob">На лобовое</option><option value="bok">На боковые (2 шт.)</option><option value="pog">Погонными метрами</option></select><div class="hint" id="hn${f.id}">Размер: 100×150 см<br>Цена: ${curP} ₽</div><div id="mw${f.id}" style="display:none;"><input type="number" id="mt${f.id}" class="inp" value="1" min="0.5" step="0.5" oninput="calc(${f.id})"></div></div><div><div class="price" id="pr${f.id}">${pHtml(f.lob, f.d_lob)}</div><button class="btn" onclick="add(${f.id})">В корзину</button></div></div>`;
+          } else if (f.type === "pog") {
+            const curP = curD ? f.d_pog : f.pog;
+            cards += `<div class="card"><div><div class="photo">${bd}${f.l}</div><div class="title">${f.t}</div><div class="hint">${f.info}<br>Цена за 1 м: ${curP} ₽</div><input type="number" id="mt${f.id}" class="inp" value="1" min="0.5" step="0.5" oninput="calc(${f.id})"></div><div><div class="price" id="pr${f.id}">${pHtml(f.pog, f.d_pog)}</div><button class="btn" onclick="add(${f.id})">В корзину</button></div></div>`;
+          } else {
+            const curP = curD ? f.d_price : f.price;
+            cards += `<div class="card"><div><div class="photo">${bd}${f.l}</div><div class="title">${f.t}</div><div class="hint">${f.info}<br>Цена за 1 шт.: ${curP} ₽</div><input type="number" id="mt${f.id}" class="inp" value="1" min="1" step="1" oninput="calc(${f.id})"></div><div><div class="price" id="pr${f.id}">${pHtml(f.price, f.d_price)}</div><button class="btn" onclick="add(${f.id})">В корзину</button></div></div>`;
+          }
+        });
+        catBox.innerHTML += `<div class="acc${c.open ? " open" : ""}" id="acc_${c.id}" onclick="togCat('${c.id}')"><span>${c.title}</span><span id="arr_${c.id}">${c.open ? "▲" : "▼"}</span></div><div class="panel${c.open ? " open" : ""}" id="pan_${c.id}"><div class="grid">${cards}</div></div>`;
       });
     }
+
     function calc(id) {
-      const f = films.find(x => x.id === id), pc = document.getElementById("pc" + id).value, ct = document.getElementById("ct" + id).value, mw = document.getElementById("mw" + id), hn = document.getElementById("hn" + id), m = parseFloat(document.getElementById("mt" + id).value) || 1;
-      const bd = f.b ? `<span class="badge">${f.b}</span>` : "";
-      document.getElementById("lb" + id).innerHTML = id === 3 ? `${bd}${f.l} ${pc}<br>(${(pc === "3%" || pc === "5%") ? "85%" : "80%"} защита от ИК)` : `${bd}${f.l} ${pc}`;
-      mw.style.display = ct === "pog" ? "block" : "none";
-      const rPrice = ct === "lob" ? f.lob : (ct === "bok" ? f.bok : Math.round(f.pog * m));
-      const dPrice = getP(f, ct, m);
-      hn.innerHTML = ct === "lob" ? `Размер: 100×150 см<br>Цена: ${getP(f, "lob", 1)} ₽` : (ct === "bok" ? `Размер: 50×100 см (2 шт.)<br>Цена: ${getP(f, "bok", 1)} ₽` : `Ширина рулона: 152 см<br>Цена за 1 м: ${getP(f, "pog", 1)} ₽`);
-      document.getElementById("pr" + id).innerHTML = pHtml(rPrice, dPrice);
+      const f = items.find(x => x.id === id);
+      if (f.type === "film") {
+        const pc = document.getElementById("pc" + id).value, ct = document.getElementById("ct" + id).value, mw = document.getElementById("mw" + id), hn = document.getElementById("hn" + id), m = parseFloat(document.getElementById("mt" + id).value) || 1;
+        const bd = f.b ? `<span class="badge">${f.b}</span>` : "";
+        document.getElementById("lb" + id).innerHTML = id === 3 ? `${bd}${f.l} ${pc}<br>(${(pc === "3%" || pc === "5%") ? "85%" : "80%"} защита от ИК)` : `${bd}${f.l} ${pc}`;
+        mw.style.display = ct === "pog" ? "block" : "none";
+        const rP = ct === "lob" ? f.lob : (ct === "bok" ? f.bok : Math.round(f.pog * m));
+        const dP = ct === "lob" ? f.d_lob : (ct === "bok" ? f.d_bok : Math.round(f.d_pog * m));
+        hn.innerHTML = ct === "lob" ? `Размер: 100×150 см<br>Цена: ${curD ? f.d_lob : f.lob} ₽` : (ct === "bok" ? `Размер: 50×100 см (2 шт.)<br>Цена: ${curD ? f.d_bok : f.bok} ₽` : `Ширина рулона: 152 см<br>Цена за 1 м: ${curD ? f.d_pog : f.pog} ₽`);
+        document.getElementById("pr" + id).innerHTML = pHtml(rP, dP);
+      } else if (f.type === "pog") {
+        const m = parseFloat(document.getElementById("mt" + id).value) || 1;
+        document.getElementById("pr" + id).innerHTML = pHtml(Math.round(f.pog * m), Math.round(f.d_pog * m));
+      } else {
+        const q = parseInt(document.getElementById("mt" + id).value) || 1;
+        document.getElementById("pr" + id).innerHTML = pHtml(f.price * q, f.d_price * q);
+      }
     }
+
     function add(id) {
-      const f = films.find(x => x.id === id), pc = document.getElementById("pc" + id).value, ct = document.getElementById("ct" + id).value, m = parseFloat(document.getElementById("mt" + id).value) || 1;
-      const nm = ct === "lob" ? "лобовое (100×150 см)" : (ct === "bok" ? "боковые (50×100 см, 2 шт.)" : `погон (${m} м)`);
-      cart.push({ d: `${f.t} ${pc}, ${nm}`, p: getP(f, ct, m), needCar: ct !== "pog" }); drawC();
+      const f = items.find(x => x.id === id);
+      if (f.type === "film") {
+        const pc = document.getElementById("pc" + id).value, ct = document.getElementById("ct" + id).value, m = parseFloat(document.getElementById("mt" + id).value) || 1;
+        const nm = ct === "lob" ? "лобовое (100×150 см)" : (ct === "bok" ? "боковые (50×100 см, 2 шт.)" : `погон (${m} м)`);
+        const p = ct === "lob" ? (curD ? f.d_lob : f.lob) : (ct === "bok" ? (curD ? f.d_bok : f.bok) : Math.round((curD ? f.d_pog : f.pog) * m));
+        cart.push({ d: `${f.t} ${pc}, ${nm}`, p: p, needCar: ct !== "pog" });
+      } else if (f.type === "pog") {
+        const m = parseFloat(document.getElementById("mt" + id).value) || 1;
+        cart.push({ d: `${f.t}, погон (${m} м)`, p: Math.round((curD ? f.d_pog : f.pog) * m), needCar: false });
+      } else {
+        const q = parseInt(document.getElementById("mt" + id).value) || 1;
+        cart.push({ d: `${f.t} (${q} шт.)`, p: (curD ? f.d_price : f.price) * q, needCar: false });
+      }
+      drawC();
     }
+
     function delC(i) { cart.splice(i, 1); drawC(); }
     function drawC() {
       const s = cart.length > 0 ? "block" : "none";
       document.getElementById("cbox").style.display = document.getElementById("dbox").style.display = document.getElementById("bar").style.display = s;
       if (!cart.length) return;
-      const hasCar = cart.some(it => it.needCar);
-      document.getElementById("car").style.display = hasCar ? "block" : "none";
-      let sum = 0, cl = document.getElementById("clist"); cl.innerHTML = "";
-      cart.forEach((it, i) => { sum += it.p; cl.innerHTML += `<div class="citem"><span>${it.d} — <b>${it.p} ₽</b></span><button class="del" onclick="delC(${i})">✕</button></div>`; });
-      document.getElementById("obtn").textContent = `Оформить заказ на ${sum} ₽`;
-    }
-    const tAddr = () => document.getElementById("addr").style.display = document.querySelector('input[name="del"]:checked').value === "СДЭК" ? "block" : "none";
-    async function tgSend(text) {
-      try {
-        const res = await fetch(API + "/sendMessage", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ chat_id: MY_ID, text: text })
-        });
-        const data = await res.json();
-        if (!res.ok) { alert("Ошибка Telegram: " + (data.description || res.status)); return false; }
-        return true;
-      } catch (e) { alert("Ошибка сети: " + e.message); return false; }
-    }
-    async function sendO() {
-      if (busy) return;
-      const m = document.querySelector('input[name="del"]:checked').value, addr = document.getElementById("addr").value.trim(), ph = document.getElementById("phone").value.trim(), car = document.getElementById("car").value.trim();
-      const hasCar = cart.some(it => it.needCar);
-      if (hasCar && !car) return alert("Напишите марку и модель авто");
-      if (!ph) return alert("Введите телефон");
-      if (m === "СДЭК" && !addr) return alert("Введите адрес СДЭК");
-      busy = true; const btn = document.getElementById("obtn"); btn.disabled = true; btn.textContent = "Отправка...";
-      let sum = 0; const list = cart.map((it, i) => { sum += it.p; return `${i + 1}. ${it.d} — ${it.p} ₽`; });
-      const status = curD ? `Дилер (${curD})` : "Розница";
-      const carLine = hasCar ? `\nАвто: ${car}` : "";
-      const ok = await tgSend(`🛒 Новый заказ!\nКлиент: ${status}${carLine}\nТелефон: ${ph}\nДоставка: ${m} ${addr}\n\nСостав:\n${list.join("\n")}\n\nИтого: ${sum} ₽`);
-      if (ok) { alert("✅ Заказ отправлен!"); cart = new Array(); document.getElementById("car").value = ""; drawC(); }
-      busy = false; btn.disabled = false; drawC();
-    }
-    updTop(); draw();
-  </script>
-</body>
-</html>
+      document.getElementById("car").style.display = cart.some(it => it.needCar) ? "block" : "none";
