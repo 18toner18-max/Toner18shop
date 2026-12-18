@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+html_code = '''<!DOCTYPE html>
 <html lang="ru">
 <head>
   <meta charset="UTF-8">
@@ -103,10 +103,120 @@
     ];
 
     const items = [
-      { id: 1, cat: "ton", type: "film", t: "Тонировка Quantum PHP", l: "Quantum PHP", b: "", p: "5%,15%,20%,35%,50%", lob: 956, d_lob: 867, bok: 638, d_bok: 578, pog: 869, d_pog: 788, photos: [], desc: "Классическая металлизированная плёнка. Отлично формуется, не выгорает на солнце, насыщенный угольный оттенок без зеркального блеска." },
+      {
+        id: 10,
+        cat: "ton",
+        type: "film",
+        t: "Тонировка Solarnex HPC",
+        l: "Solarnex HPC",
+        b: "",
+        p: "5%,15%,20%,35%,50%",
+        lob: 799,
+        d_lob: 560,
+        bok: 533,
+        d_bok: 373,
+        pog: 727,
+        d_pog: 509,
+        photos: [],
+        descs: {
+          "5%": "Solarnex HPC 5% — металлокарбоновая тонировочная плёнка\\n\\n• Светопропускание: 5%\\n• Оттенок: чёрный\\n• Задержка ИК-излучения: 23%\\n• Задержка УФ-излучения: 99%\\n• Задержка солнечной энергии (TSER): 56%\\n• Ширина рулона: 1,52 м\\n• Длина рулона: 30 м\\n• Срок службы: 5 лет"
+        },
+        desc: ""
+      },
+      {
+        id: 1,
+        cat: "ton",
+        type: "film",
+        t: "Тонировка Quantum PHP",
+        l: "Quantum PHP",
+        b: "",
+        p: "5%,15%,20%,35%,50%",
+        lob: 956,
+        d_lob: 867,
+        bok: 638,
+        d_bok: 578,
+        pog: 869,
+        d_pog: 788,
+        photos: [],
+        descs: {
+          "5%": "Quantum 5% — металлокарбоновая тонировочная плёнка\\n\\n• Светопропускание: 5%\\n• Оттенок: чёрный\\n• Задержка ИК-излучения: 75%\\n• Задержка УФ-излучения: 99%\\n• Задержка солнечной энергии (TSER): 65%\\n• Ширина рулона: 1,52 м\\n• Длина рулона: 30 м\\n• Срок службы: 5 лет",
+          "15%": "Quantum 15% — металлокарбоновая тонировочная плёнка\\n\\n• Светопропускание: 15%\\n• Оттенок: чёрный\\n• Задержка ИК-излучения: 60%\\n• Задержка УФ-излучения: 99%\\n• Задержка солнечной энергии (TSER): 63%\\n• Ширина рулона: 1,52 м\\n• Длина рулона: 30 м\\n• Срок службы: 5 лет",
+          "20%": "Quantum 20% — металлокарбоновая тонировочная плёнка\\n\\n• Светопропускание: 20%\\n• Оттенок: чёрный\\n• Задержка ИК-излучения: 55%\\n• Задержка УФ-излучения: 99%\\n• Задержка солнечной энергии (TSER): 60%\\n• Ширина рулона: 1,52 м\\n• Длина рулона: 30 м\\n• Срок службы: 5 лет",
+          "35%": "Quantum 35% — металлокарбоновая тонировочная плёнка\\n\\n• Светопропускание: 35%\\n• Оттенок: чёрный\\n• Задержка ИК-излучения: 45%\\n• Задержка УФ-излучения: 99%\\n• Задержка солнечной энергии (TSER): 54%\\n• Ширина рулона: 1,52 м\\n• Длина рулона: 30 м\\n• Срок службы: 5 лет",
+          "50%": "Quantum 50% — металлокарбоновая тонировочная плёнка\\n\\n• Светопропускание: 50%\\n• Оттенок: чёрный\\n• Задержка ИК-излучения: 35%\\n• Задержка УФ-излучения: 99%\\n• Задержка солнечной энергии (TSER): 42%\\n• Ширина рулона: 1,52 м\\n• Длина рулона: 30 м\\n• Срок службы: 5 лет"
+        },
+        desc: "Quantum 5% — металлокарбоновая тонировочная плёнка\\n\\n• Светопропускание: 5%\\n• Оттенок: чёрный\\n• Задержка ИК-излучения: 75%\\n• Задержка УФ-излучения: 99%\\n• Задержка солнечной энергии (TSER): 65%\\n• Ширина рулона: 1,52 м\\n• Длина рулона: 30 м\\n• Срок службы: 5 лет"
+      },
       { id: 3, cat: "ton", type: "film", t: "Тонировка Quantum CERAMIC", l: "Quantum CERAMIC", b: "Хит", p: "3%,5%,15%,20%,35%,50%,70%", lob: 1089, d_lob: 1016, bok: 726, d_bok: 678, pog: 990, d_pog: 924, photos: [], desc: "Керамическая плёнка с защитой от инфракрасного излучения до 85%. Салон меньше нагревается на солнце, не глушит связь и GPS." },
       { id: 2, cat: "ton", type: "film", t: "Тонировка NDFOS", l: "NDFOS", b: "", p: "5%,15%,35%", lob: 1348, d_lob: 1258, bok: 898, d_bok: 838, pog: 1225, d_pog: 1143, photos: [], desc: "Премиальная корейская плёнка. Максимальная оптическая прозрачность изнутри салона даже в ночное время." },
-      { id: 9, cat: "aterm", type: "film", t: "Атермальная (пример)", l: "Атермальная 80%", b: "", p: "75%,80%,85%", lob: 1800, d_lob: 1550, bok: 1200, d_bok: 1050, pog: 1600, d_pog: 1400, photos: [], desc: "Прозрачная атермальная плёнка с высокой защитой от инфракрасного тепла и УФ-лучей. Проходит по ГОСТу." },
+      {
+        id: 11,
+        cat: "aterm",
+        type: "film",
+        t: "Атермальная Quantum Ice Green",
+        l: "Quantum Ice Green",
+        b: "",
+        p: "78%",
+        lob: 1371,
+        d_lob: 1210,
+        bok: 914,
+        d_bok: 807,
+        pog: 1247,
+        d_pog: 1100,
+        photos: [],
+        desc: "Quantum Ice Green 78% — керамическая атермальная плёнка\\n\\n• Светопропускание (VLT): 78%\\n• Оттенок: зелёный\\n• Задержка ИК-излучения (IR): 70%\\n• Задержка УФ-излучения (UV): 99%\\n• Задержка солнечной энергии (TSER): 48%\\n• Ширина рулона: 1,52 м\\n• Длина рулона: 30 м\\n• Срок службы: 4 года"
+      },
+      {
+        id: 12,
+        cat: "aterm",
+        type: "film",
+        t: "Атермальная Quantum Ice Blue",
+        l: "Quantum Ice Blue",
+        b: "",
+        p: "78%",
+        lob: 1371,
+        d_lob: 1210,
+        bok: 914,
+        d_bok: 807,
+        pog: 1247,
+        d_pog: 1100,
+        photos: [],
+        desc: "Quantum Ice Blue 78% — керамическая атермальная плёнка\\n\\n• Светопропускание (VLT): 78%\\n• Оттенок: голубой\\n• Задержка ИК-излучения (IR): 70%\\n• Задержка УФ-излучения (UV): 99%\\n• Задержка солнечной энергии (TSER): 48%\\n• Ширина рулона: 1,52 м\\n• Длина рулона: 30 м\\n• Срок службы: 7 лет"
+      },
+      {
+        id: 13,
+        cat: "aterm",
+        type: "film",
+        t: "Атермальная Quantum Ice Max",
+        l: "Quantum Ice Max",
+        b: "",
+        p: "85%",
+        lob: 2026,
+        d_lob: 1788,
+        bok: 1351,
+        d_bok: 1192,
+        pog: 1842,
+        d_pog: 1625,
+        photos: [],
+        desc: "Quantum Ice Max 85% — керамическая атермальная плёнка\\n\\n• Светопропускание (VLT): 85%\\n• Оттенок: оливковый\\n• Задержка ИК-излучения (IR): 80%\\n• Задержка УФ-излучения (UV): 99%\\n• Задержка солнечной энергии (TSER): 38%\\n• Ширина рулона: 1,52 м\\n• Длина рулона: 30 м\\n• Срок службы: 7 лет"
+      },
+      {
+        id: 14,
+        cat: "aterm",
+        type: "film",
+        t: "Атермальная Quantum Aqua Blue",
+        l: "Quantum Aqua Blue",
+        b: "",
+        p: "73%",
+        lob: 2182,
+        d_lob: 1925,
+        bok: 1454,
+        d_bok: 1283,
+        pog: 1983,
+        d_pog: 1750,
+        photos: [],
+        desc: "Quantum Aqua Blue 73% — керамическая атермальная плёнка\\n\\n• Светопропускание (VLT): 73%\\n• Оттенок: голубой\\n• Задержка ИК-излучения (IR): 90%\\n• Задержка УФ-излучения (UV): 99%\\n• Задержка солнечной энергии (TSER): 45%\\n• Ширина рулона: 1,52 м\\n• Длина рулона: 30 м\\n• Срок службы: 7 лет"
+      },
       { id: 8, cat: "cham", type: "film", t: "Хамелеон (пример)", l: "Хамелеон 83%", b: "Новинка", p: "83%,93%", lob: 2500, d_lob: 2200, bok: 1700, d_bok: 1500, pog: 2200, d_pog: 1900, photos: [], desc: "Плёнка с фиолетово-синим переливом. Задерживает УФ и ИК-лучи, эффектно смотрится на лобовом стекле." },
       { id: 4, cat: "ppf", type: "pog", t: "Полиуретан (пример)", l: "Полиуретан 190 мкм", b: "", info: "Ширина рулона: 152 см", pog: 3500, d_pog: 3000, photos: [], desc: "Антигравийный полиуретан с самовосстанавливающимся топкоутом. Надёжная защита от сколов, пескоструя и реагентов." },
       { id: 6, cat: "tool", type: "item", t: "Выгонка (пример)", l: "Выгонка полиуретановая", b: "", info: "Для выгона воды", price: 350, d_price: 300, photos: [], desc: "Мягкая полиуретановая выгонка для деликатного выгона раствора без риска поцарапать плёнку." },
@@ -131,11 +241,14 @@
 
     function openP(id) {
       const f = items.find(x => x.id === id);
-      document.getElementById("ptitle").textContent = f.t;
-      document.getElementById("pdesc").textContent = f.desc || "Описание скоро появится.";
+      const pcEl = document.getElementById("pc" + id);
+      const pc = pcEl ? pcEl.value : "";
+      const activeDesc = (f.descs && pc && f.descs[pc]) ? f.descs[pc] : (f.desc || "Описание скоро появится.");
+      document.getElementById("ptitle").textContent = pc ? `${f.t} (${pc})` : f.t;
+      document.getElementById("pdesc").textContent = activeDesc;
       document.getElementById("pgal").innerHTML = (f.photos && f.photos.length)
         ? `<div class="gal">${f.photos.map(u => `<img src="${u}" alt="${f.t}">`).join("")}</div>` + (f.photos.length > 1 ? `<div style="font-size:11px;color:#64748b;text-align:center;">Листайте фото влево-вправо (${f.photos.length} шт.)</div>` : "")
-        : `<div class="gal-ph">${f.l}</div>`;
+        : `<div class="gal-ph">${pc ? f.l + " " + pc : f.l}</div>`;
       document.getElementById("pmodal").style.display = "flex";
     }
 
@@ -150,7 +263,7 @@
       const s = document.getElementById("ds").value.trim(), n = document.getElementById("dn").value.trim(), p = document.getElementById("dp").value.trim();
       if (!s || !n || !p) return alert("Заполните все поля!");
       const btn = document.getElementById("rbtn"); btn.disabled = true; btn.textContent = "Отправка...";
-      const ok = await tgSend(`🆕 Заявка на дилерство!\nСтудия: ${s}\nИмя: ${n}\nТелефон: ${p}\n\nПосле звонка сообщите клиенту код доступа: опт2027`);
+      const ok = await tgSend(`🆕 Заявка на дилерство!\\nСтудия: ${s}\\nИмя: ${n}\\nТелефон: ${p}\\n\\nПосле звонка сообщите клиенту код доступа: опт2027`);
       btn.disabled = false; btn.textContent = "Отправить заявку";
       if (ok) { closeM(); alert("✅ Заявка отправлена! Мы скоро позвоним вам для знакомства и выдадим код доступа."); }
     }
@@ -248,11 +361,19 @@
       if (m === "СДЭК" && !addr) return alert("Введите адрес СДЭК");
       busy = true; const btn = document.getElementById("obtn"); btn.disabled = true; btn.textContent = "Отправка...";
       let sum = 0; const list = cart.map((it, i) => { sum += it.p; return `${i + 1}. ${it.d} — ${it.p} ₽`; });
-      const ok = await tgSend(`🛒 Новый заказ!\nКлиент: ${curD ? "Дилер (" + curD + ")" : "Розница"}${hasCar ? "\nАвто: " + car : ""}\nТелефон: ${ph}\nДоставка: ${m} ${addr}\n\nСостав:\n${list.join("\n")}\n\nИтого: ${sum} ₽`);
+      const ok = await tgSend(`🛒 Новый заказ!\\nКлиент: ${curD ? "Дилер (" + curD + ")" : "Розница"}${hasCar ? "\\nАвто: " + car : ""}\\nТелефон: ${ph}\\nДоставка: ${m} ${addr}\\n\\nСостав:\\n${list.join("\\n")}\\n\\nИтого: ${sum} ₽`);
       if (ok) { alert("✅ Заказ отправлен!"); cart = []; document.getElementById("car").value = ""; drawC(); }
       busy = false; btn.disabled = false; drawC();
     }
     updTop(); draw();
   </script>
 </body>
-</html>
+</html>'''
+
+with open("shop_234.html", "w", encoding="utf-8", newline="\r\n") as f:
+    f.write(html_code)
+
+with open("shop_234.html", "r", encoding="utf-8") as f:
+    lines = f.readlines()
+
+print(f"Lines: {len(lines)}, First line: {lines[0].strip()}, Last line: {lines[-1].strip()}")
