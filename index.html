@@ -77,7 +77,13 @@
 
     let cart = [];
     let isSending = false;
-    let dealer = JSON.parse(localStorage.getItem('toner_dealer')) || null;
+    let dealer = null;
+
+    try {
+      dealer = JSON.parse(localStorage.getItem('toner_dealer')) || null;
+    } catch (e) {
+      dealer = null;
+    }
 
     function getPrice(basePrice) {
       return dealer ? Math.round(basePrice * 0.85) : basePrice;
@@ -86,16 +92,16 @@
     function updateHeader() {
       const lbl = document.getElementById('mode-label');
       const btn = document.getElementById('dealer-btn');
-      if (dealer) {
-        lbl.innerText = `Дилер: ${dealer.studio} (-15%)`;
+      if (dealer && dealer.studio) {
+        lbl.innerText = 'Дилер: ' + dealer.studio + ' (-15%)';
         lbl.classList.add('dealer');
-        btn.innerText = "Выйти";
+        btn.innerText = 'Выйти';
         btn.onclick = logoutDealer;
-        document.getElementById('phone').value = dealer.phone;
+        document.getElementById('phone').value = dealer.phone || '';
       } else {
-        lbl.innerText = "Розничная цена";
+        lbl.innerText = 'Розничная цена';
         lbl.classList.remove('dealer');
-        btn.innerText = "Вход для дилеров";
+        btn.innerText = 'Вход для дилеров';
         btn.onclick = openDealerModal;
       }
     }
@@ -120,16 +126,16 @@
     async function sendToAdmin(text) {
       let tid = MY_ID;
       if (!tid) {
-        const u = await fetch(API_BASE + "/getUpdates").then(r => r.json());
+        const u = await fetch(API_BASE + '/getUpdates').then(function(r) { return r.json(); });
         tid = (u.result && u.result.length) ? u.result[u.result.length - 1].message.chat.id : null;
       }
-      if (!tid) throw new Error("Напишите любое слово боту @Toner18shop_bot!");
-      const res = await fetch(API_BASE + "/sendMessage", {
+      if (!tid) throw new Error('Напишите любое слово боту @Toner18shop_bot!');
+      const res = await fetch(API_BASE + '/sendMessage', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ chat_id: tid, text: text })
       });
-      if (!res.ok) throw new Error("Ошибка отправки в Telegram");
+      if (!res.ok) throw new Error('Ошибка отправки в Telegram');
       return tid;
     }
 
@@ -139,47 +145,45 @@
       const phone = document.getElementById('d-phone').value.trim();
 
       if (!studio || !name || !phone) {
-        return alert("Заполните все поля: студию, имя и телефон.");
+        return alert('Заполните все поля: студию, имя и телефон.');
       }
 
       const regBtn = document.getElementById('reg-btn');
       regBtn.disabled = true;
-      regBtn.innerText = "Сохранение...";
+      regBtn.innerText = 'Сохранение...';
 
-      const msg = `🔥 Новый дилер зарегистрировался!\nСтудия: ${studio}\nИмя: ${name}\nТелефон: ${phone}\nСкидка: -15%`;
+      const msg = 'Новый дилер зарегистрировался!\nСтудия: ' + studio + '\nИмя: ' + name + '\nТелефон: ' + phone + '\nСкидка: -15%';
 
       try {
         await sendToAdmin(msg);
-        dealer = { studio, name, phone };
+        dealer = { studio: studio, name: name, phone: phone };
         localStorage.setItem('toner_dealer', JSON.stringify(dealer));
         cart = [];
         closeDealerModal();
         updateHeader();
         renderCatalog();
         renderCart();
-        alert("✅ Скидка 15% активирована!");
+        alert('Скидка 15% активирована!');
       } catch (e) {
-        alert("Ошибка: " + e.message);
+        alert('Ошибка: ' + e.message);
       } finally {
         regBtn.disabled = false;
-        regBtn.innerText = "Активировать -15%";
+        regBtn.innerText = 'Активировать -15%';
       }
     }
 
     function formatPriceHtml(basePrice) {
       const finalPrice = getPrice(basePrice);
       if (dealer) {
-        return `<span class="old-price">${basePrice} ₽</span>${finalPrice} ₽`;
+        return '<span class="old-price">' + basePrice + ' ₽</span>' + finalPrice + ' ₽';
       }
-      return `${finalPrice} ₽`;
+      return finalPrice + ' ₽';
     }
 
     function renderCatalog() {
       const box = document.getElementById('catalog');
       box.innerHTML = '';
-      films.forEach(f => {
-        const opts = f.percents.map(p => `<option value="${p}">${p}</option>`).join('');
-        const b = f.badge ? `<span class="badge">${f.badge}</span>` : '';
-        const txt = f.id === 3 ? `${f.label} 3%<br>(85% защита от ИК)` : `${f.label} 5%`;
-        const finalLob = getPrice(f.prices.lob);
-        box.innerHTML += `
+      films.forEach(function(f) {
+        const opts = f.percents.map(function(p) {
+          return '<option value="' + p + '">' + p + '</option>';
+        }).join('');
