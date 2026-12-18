@@ -37,12 +37,16 @@
   </div>
   <div class="modal" id="modal">
     <div class="mbox">
-      <b>Регистрация дилера (-15%)</b>
+      <b>Вход по коду дилера</b>
+      <input id="dcode" class="field" placeholder="Введите код доступа">
+      <button class="btn" style="background:#16a34a;" onclick="loginD()">Войти как дилер</button>
+      <hr style="border:none;border-top:1px solid #e2e8f0;margin:14px 0;">
+      <b>Нет кода? Оставьте заявку:</b>
       <input id="ds" class="field" placeholder="Название студии">
       <input id="dn" class="field" placeholder="Ваше имя">
       <input id="dp" type="tel" class="field" placeholder="Телефон">
       <div style="display:flex;gap:8px;margin-top:10px;">
-        <button class="btn" style="background:#16a34a;" id="rbtn" onclick="regD()">Активировать -15%</button>
+        <button class="btn" id="rbtn" onclick="regD()">Отправить заявку</button>
         <button class="btn" style="background:#94a3b8;width:45%;" onclick="closeM()">Закрыть</button>
       </div>
     </div>
@@ -60,31 +64,41 @@
   <script>
     const TOKEN = "9080423833:AAHiWyokQhI6qOObX-J-DMmuUdyDHm62d9s";
     const MY_ID = "";
+    const DEALER_PASS = "OPT2026";
     const API = "https://telegram.org" + TOKEN;
     const films = [
-      { id: 1, t: "Тонировка Quantum PHP", l: "Тонировка Quantum PHP", b: "", p: "5%,15%,20%,35%,50%", lob: 956, bok: 638, pog: 869 },
-      { id: 2, t: "Тонировка NDFOS", l: "Тонировка NDFOS", b: "", p: "5%,15%,35%", lob: 1348, bok: 898, pog: 1225 },
-      { id: 3, t: "Тонировка Quantum CERAMIC", l: "Quantum CERAMIC", b: "Хит", p: "3%,5%,15%,20%,35%,50%,70%", lob: 1089, bok: 726, pog: 990 }
+      { id: 1, t: "Тонировка Quantum PHP", l: "Тонировка Quantum PHP", b: "", p: "5%,15%,20%,35%,50%", lob: 956, d_lob: 800, bok: 638, d_bok: 530, pog: 869, d_pog: 720 },
+      { id: 2, t: "Тонировка NDFOS", l: "Тонировка NDFOS", b: "", p: "5%,15%,35%", lob: 1348, d_lob: 1100, bok: 898, d_bok: 740, pog: 1225, d_pog: 1000 },
+      { id: 3, t: "Тонировка Quantum CERAMIC", l: "Quantum CERAMIC", b: "Хит", p: "3%,5%,15%,20%,35%,50%,70%", lob: 1089, d_lob: 900, bok: 726, d_bok: 600, pog: 990, d_pog: 820 }
     ];
-    let cart = new Array(), busy = false, dealer = JSON.parse(localStorage.getItem("td") || "null");
-    const gp = x => dealer ? Math.round(x * 0.85) : x;
-    const pHtml = x => dealer ? `<span class="old">${x} ₽</span>${gp(x)} ₽` : `${x} ₽`;
+    let cart = new Array(), busy = false, isD = localStorage.getItem("isD") === "1";
+    const getP = (f, ct, m) => {
+      if (ct === "lob") return isD ? f.d_lob : f.lob;
+      if (ct === "bok") return isD ? f.d_bok : f.bok;
+      return Math.round((isD ? f.d_pog : f.pog) * m);
+    };
+    const pHtml = (r, d) => isD ? `<span class="old">${r} ₽</span>${d} ₽` : `${r} ₽`;
     function updTop() {
       const m = document.getElementById("mode"), b = document.getElementById("dbtn");
-      if (dealer) { m.textContent = "Дилер: " + dealer.s + " (-15%)"; m.className = "mode ok"; b.textContent = "Выйти"; b.onclick = outD; document.getElementById("phone").value = dealer.p; }
+      if (isD) { m.textContent = "Дилерский прайс"; m.className = "mode ok"; b.textContent = "Выйти"; b.onclick = outD; }
       else { m.textContent = "Розничная цена"; m.className = "mode"; b.textContent = "Вход для дилеров"; b.onclick = openM; }
     }
     const openM = () => document.getElementById("modal").style.display = "flex";
     const closeM = () => document.getElementById("modal").style.display = "none";
-    function outD() { localStorage.removeItem("td"); dealer = null; cart = new Array(); updTop(); draw(); drawC(); }
+    function loginD() {
+      const c = document.getElementById("dcode").value.trim().toUpperCase();
+      if (c !== DEALER_PASS.toUpperCase()) return alert("❌ Неверный код! Оставьте заявку ниже, мы свяжемся и выдадим доступ.");
+      isD = true; localStorage.setItem("isD", "1"); cart = new Array(); closeM(); updTop(); draw(); drawC();
+      alert("✅ Добро пожаловать! Включён дилерский прайс.");
+    }
+    function outD() { localStorage.removeItem("isD"); isD = false; cart = new Array(); updTop(); draw(); drawC(); }
     async function regD() {
       const s = document.getElementById("ds").value.trim(), n = document.getElementById("dn").value.trim(), p = document.getElementById("dp").value.trim();
       if (!s || !n || !p) return alert("Заполните все поля!");
-      const btn = document.getElementById("rbtn"); btn.disabled = true; btn.textContent = "Регистрация...";
-      await tgSend("🆕 Новый дилер!\nСтудия: " + s + "\nИмя: " + n + "\nТелефон: " + p, true);
-      dealer = { s: s, n: n, p: p }; localStorage.setItem("td", JSON.stringify(dealer)); cart = new Array();
-      btn.disabled = false; btn.textContent = "Активировать -15%"; closeM(); updTop(); draw(); drawC();
-      alert("✅ Статус дилера активирован!");
+      const btn = document.getElementById("rbtn"); btn.disabled = true; btn.textContent = "Отправка...";
+      const ok = await tgSend("🆕 Заявка на дилерство!\nСтудия: " + s + "\nИмя: " + n + "\nТелефон: " + p + "\n\nПозвоните и сообщите код: " + DEALER_PASS, false);
+      btn.disabled = false; btn.textContent = "Отправить заявку";
+      if (ok) { closeM(); alert("✅ Заявка отправлена! Мы скоро позвоним вам для знакомства и выдадим код доступа."); }
     }
     function draw() {
       const cat = document.getElementById("cat"); cat.innerHTML = "";
@@ -92,23 +106,23 @@
         const opts = f.p.split(",").map(v => `<option value="${v}">${v}</option>`).join("");
         const bd = f.b ? `<span class="badge">${f.b}</span>` : "";
         const tx = f.id === 3 ? `${f.l} 3%<br>(85% защита от ИК)` : `${f.l} 5%`;
-        cat.innerHTML += `<div class="card"><div><div class="photo" id="lb${f.id}">${bd}${tx}</div><div class="title">${f.t}</div><select class="sel" id="pc${f.id}" onchange="calc(${f.id})">${opts}</select><select class="sel" id="ct${f.id}" onchange="calc(${f.id})"><option value="lob">На лобовое</option><option value="bok">На боковые (2 шт.)</option><option value="pog">Погонными метрами</option></select><div class="hint" id="hn${f.id}">Размер: 100×150 см<br>Цена: ${gp(f.lob)} ₽</div><div id="mw${f.id}" style="display:none;"><input type="number" id="mt${f.id}" class="inp" value="1" min="0.5" step="0.5" oninput="calc(${f.id})"></div></div><div><div class="price" id="pr${f.id}">${pHtml(f.lob)}</div><button class="btn" onclick="add(${f.id})">В корзину</button></div></div>`;
+        cat.innerHTML += `<div class="card"><div><div class="photo" id="lb${f.id}">${bd}${tx}</div><div class="title">${f.t}</div><select class="sel" id="pc${f.id}" onchange="calc(${f.id})">${opts}</select><select class="sel" id="ct${f.id}" onchange="calc(${f.id})"><option value="lob">На лобовое</option><option value="bok">На боковые (2 шт.)</option><option value="pog">Погонными метрами</option></select><div class="hint" id="hn${f.id}">Размер: 100×150 см<br>Цена: ${getP(f, "lob", 1)} ₽</div><div id="mw${f.id}" style="display:none;"><input type="number" id="mt${f.id}" class="inp" value="1" min="0.5" step="0.5" oninput="calc(${f.id})"></div></div><div><div class="price" id="pr${f.id}">${pHtml(f.lob, f.d_lob)}</div><button class="btn" onclick="add(${f.id})">В корзину</button></div></div>`;
       });
     }
     function calc(id) {
       const f = films.find(x => x.id === id), pc = document.getElementById("pc" + id).value, ct = document.getElementById("ct" + id).value, mw = document.getElementById("mw" + id), hn = document.getElementById("hn" + id), m = parseFloat(document.getElementById("mt" + id).value) || 1;
       const bd = f.b ? `<span class="badge">${f.b}</span>` : "";
       document.getElementById("lb" + id).innerHTML = id === 3 ? `${bd}${f.l} ${pc}<br>(${(pc === "3%" || pc === "5%") ? "85%" : "80%"} защита от ИК)` : `${bd}${f.l} ${pc}`;
-      let base = ct === "lob" ? f.lob : (ct === "bok" ? f.bok : Math.round(f.pog * m));
       mw.style.display = ct === "pog" ? "block" : "none";
-      hn.innerHTML = ct === "lob" ? `Размер: 100×150 см<br>Цена: ${gp(f.lob)} ₽` : (ct === "bok" ? `Размер: 50×100 см (2 шт.)<br>Цена: ${gp(f.bok)} ₽` : `Ширина рулона: 152 см<br>Цена за 1 м: ${gp(f.pog)} ₽`);
-      document.getElementById("pr" + id).innerHTML = pHtml(base);
+      const rPrice = ct === "lob" ? f.lob : (ct === "bok" ? f.bok : Math.round(f.pog * m));
+      const dPrice = getP(f, ct, m);
+      hn.innerHTML = ct === "lob" ? `Размер: 100×150 см<br>Цена: ${getP(f, "lob", 1)} ₽` : (ct === "bok" ? `Размер: 50×100 см (2 шт.)<br>Цена: ${getP(f, "bok", 1)} ₽` : `Ширина рулона: 152 см<br>Цена за 1 м: ${getP(f, "pog", 1)} ₽`);
+      document.getElementById("pr" + id).innerHTML = pHtml(rPrice, dPrice);
     }
     function add(id) {
       const f = films.find(x => x.id === id), pc = document.getElementById("pc" + id).value, ct = document.getElementById("ct" + id).value, m = parseFloat(document.getElementById("mt" + id).value) || 1;
       const nm = ct === "lob" ? "лобовое (100×150 см)" : (ct === "bok" ? "боковые (50×100 см, 2 шт.)" : `погон (${m} м)`);
-      const base = ct === "lob" ? f.lob : (ct === "bok" ? f.bok : Math.round(f.pog * m));
-      cart.push({ d: `${f.t} ${pc}, ${nm}`, p: gp(base) }); drawC();
+      cart.push({ d: `${f.t} ${pc}, ${nm}`, p: getP(f, ct, m) }); drawC();
     }
     function delC(i) { cart.splice(i, 1); drawC(); }
     function drawC() {
@@ -136,7 +150,7 @@
       if (m === "СДЭК" && !addr) return alert("Введите адрес СДЭК");
       busy = true; const btn = document.getElementById("obtn"); btn.disabled = true; btn.textContent = "Отправка...";
       let sum = 0; const list = cart.map((it, i) => { sum += it.p; return `${i + 1}. ${it.d} — ${it.p} ₽`; });
-      const status = dealer ? `Дилер: ${dealer.s} (${dealer.n})` : "Розница";
+      const status = isD ? "Дилерский прайс" : "Розница";
       const tid = await tgSend(`🛒 Новый заказ!\nКлиент: ${status}\nТелефон: ${ph}\nДоставка: ${m} ${addr}\n\nСостав:\n${list.join("\n")}\n\nИтого: ${sum} ₽`, false);
       if (tid) { alert(MY_ID ? "✅ Заказ отправлен!" : "✅ Заказ отправлен! Ваш ID: " + tid); cart = new Array(); drawC(); }
       busy = false; btn.disabled = false; drawC();
@@ -145,3 +159,4 @@
   </script>
 </body>
 </html>
+
