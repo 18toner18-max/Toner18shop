@@ -38,7 +38,7 @@
   <div class="modal" id="modal">
     <div class="mbox">
       <b>Вход по коду дилера</b>
-      <input id="dcode" class="field" placeholder="Введите ваш код">
+      <input id="dcode" class="field" placeholder="Введите код доступа">
       <button class="btn" style="background:#16a34a;" onclick="loginD()">Войти как дилер</button>
       <hr style="border:none;border-top:1px solid #e2e8f0;margin:14px 0;">
       <b>Нет кода? Оставьте заявку:</b>
@@ -66,16 +66,16 @@
     const MY_ID = "745382163";
     const API = "https://" + "api." + "telegram.org/bot" + TOKEN;
 
-    // СПИСОК ОДОБРЕННЫХ ДИЛЕРОВ ("КОД": "Название студии")
+    // СПИСОК КОДОВ ДИЛЕРОВ (можешь добавлять свои коды и названия студий)
     const DEALERS = {
-      "OPT2026": "Базовый дилер",
-      "TEST1": "Тестовая студия"
+      "OPT2026": "Дилер",
+      "ОРТ2026": "Дилер"
     };
 
     const films = [
-      { id: 1, t: "Тонировка Quantum PHP", l: "Тонировка Quantum PHP", b: "", p: "5%,15%,20%,35%,50%", lob: 956, d_lob: 800, bok: 638, d_bok: 530, pog: 869, d_pog: 720 },
-      { id: 2, t: "Тонировка NDFOS", l: "Тонировка NDFOS", b: "", p: "5%,15%,35%", lob: 1348, d_lob: 1100, bok: 898, d_bok: 740, pog: 1225, d_pog: 1000 },
-      { id: 3, t: "Тонировка Quantum CERAMIC", l: "Quantum CERAMIC", b: "Хит", p: "3%,5%,15%,20%,35%,50%,70%", lob: 1089, d_lob: 900, bok: 726, d_bok: 600, pog: 990, d_pog: 820 }
+      { id: 1, t: "Тонировка Quantum PHP", l: "Тонировка Quantum PHP", b: "", p: "5%,15%,20%,35%,50%", lob: 956, d_lob: 867, bok: 638, d_bok: 578, pog: 869, d_pog: 788 },
+      { id: 2, t: "Тонировка NDFOS", l: "Тонировка NDFOS", b: "", p: "5%,15%,35%", lob: 1348, d_lob: 1258, bok: 898, d_bok: 838, pog: 1225, d_pog: 1143 },
+      { id: 3, t: "Тонировка Quantum CERAMIC", l: "Quantum CERAMIC", b: "Хит", p: "3%,5%,15%,20%,35%,50%,70%", lob: 1089, d_lob: 1016, bok: 726, d_bok: 678, pog: 990, d_pog: 924 }
     ];
 
     let cart = new Array(), busy = false;
@@ -90,7 +90,7 @@
 
     function updTop() {
       const m = document.getElementById("mode"), b = document.getElementById("dbtn");
-      if (curD) { m.textContent = "Дилер: " + curD; m.className = "mode ok"; b.textContent = "Выйти"; b.onclick = outD; }
+      if (curD) { m.textContent = "Дилерский прайс"; m.className = "mode ok"; b.textContent = "Выйти"; b.onclick = outD; }
       else { m.textContent = "Розничная цена"; m.className = "mode"; b.textContent = "Вход для дилеров"; b.onclick = openM; }
     }
     const openM = () => { document.getElementById("dcode").value = ""; document.getElementById("modal").style.display = "flex"; };
@@ -98,11 +98,11 @@
 
     function loginD() {
       const raw = document.getElementById("dcode").value.trim().toUpperCase();
-      if (!raw || !DEALERS[raw]) return alert("❌ Неверный код! Оставьте заявку ниже, мы свяжемся и выдадим доступ.");
+      if (!raw || !DEALERS[raw]) return alert("❌ Неверный код! Оставьте заявку ниже, мы позвоним и выдадим код.");
       curD = DEALERS[raw];
       localStorage.setItem("dName", curD);
       cart = new Array(); closeM(); updTop(); draw(); drawC();
-      alert("✅ Добро пожаловать, " + curD + "! Включён дилерский прайс.");
+      alert("✅ Включён дилерский прайс!");
     }
     function outD() { localStorage.removeItem("dName"); curD = ""; cart = new Array(); updTop(); draw(); drawC(); }
 
@@ -110,8 +110,7 @@
       const s = document.getElementById("ds").value.trim(), n = document.getElementById("dn").value.trim(), p = document.getElementById("dp").value.trim();
       if (!s || !n || !p) return alert("Заполните все поля!");
       const btn = document.getElementById("rbtn"); btn.disabled = true; btn.textContent = "Отправка...";
-      const genCode = "D" + Math.floor(1000 + Math.random() * 9000);
-      const ok = await tgSend(`🆕 Заявка на дилерство!\nСтудия: ${s}\nИмя: ${n}\nТелефон: ${p}\n\nСгенерирован код: ${genCode}\nСтрока для добавления в код:\n"${genCode}": "${s}",`, false);
+      const ok = await tgSend(`🆕 Заявка на дилерство!\nСтудия: ${s}\nИмя: ${n}\nТелефон: ${p}\n\nПосле звонка сообщите клиенту код доступа: OPT2026`);
       btn.disabled = false; btn.textContent = "Отправить заявку";
       if (ok) { closeM(); alert("✅ Заявка отправлена! Мы скоро позвоним вам для знакомства и выдадим код доступа."); }
     }
@@ -150,14 +149,17 @@
       document.getElementById("obtn").textContent = `Оформить заказ на ${sum} ₽`;
     }
     const tAddr = () => document.getElementById("addr").style.display = document.querySelector('input[name="del"]:checked').value === "СДЭК" ? "block" : "none";
-    async function tgSend(text, silent) {
+    async function tgSend(text) {
       try {
-        let tid = MY_ID;
-        if (!tid) { const u = await fetch(API + "/getUpdates").then(r => r.json()); tid = (u.result && u.result.length) ? u.result[u.result.length - 1].message.chat.id : null; }
-        if (!tid) { if (!silent) alert("Напишите боту @Toner18shop_bot!"); return false; }
-        const res = await fetch(API + "/sendMessage", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ chat_id: tid, text: text }) });
-        return res.ok ? tid : false;
-      } catch (e) { if (!silent) alert("Ошибка: " + e.message); return false; }
+        const res = await fetch(API + "/sendMessage", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ chat_id: MY_ID, text: text })
+        });
+        const data = await res.json();
+        if (!res.ok) { alert("Ошибка Telegram: " + (data.description || res.status)); return false; }
+        return true;
+      } catch (e) { alert("Ошибка сети: " + e.message); return false; }
     }
     async function sendO() {
       if (busy) return;
@@ -167,8 +169,8 @@
       busy = true; const btn = document.getElementById("obtn"); btn.disabled = true; btn.textContent = "Отправка...";
       let sum = 0; const list = cart.map((it, i) => { sum += it.p; return `${i + 1}. ${it.d} — ${it.p} ₽`; });
       const status = curD ? `Дилер (${curD})` : "Розница";
-      const tid = await tgSend(`🛒 Новый заказ!\nКлиент: ${status}\nТелефон: ${ph}\nДоставка: ${m} ${addr}\n\nСостав:\n${list.join("\n")}\n\nИтого: ${sum} ₽`, false);
-      if (tid) { alert(MY_ID ? "✅ Заказ отправлен!" : "✅ Заказ отправлен! Ваш ID: " + tid); cart = new Array(); drawC(); }
+      const ok = await tgSend(`🛒 Новый заказ!\nКлиент: ${status}\nТелефон: ${ph}\nДоставка: ${m} ${addr}\n\nСостав:\n${list.join("\n")}\n\nИтого: ${sum} ₽`);
+      if (ok) { alert("✅ Заказ отправлен!"); cart = new Array(); drawC(); }
       busy = false; btn.disabled = false; drawC();
     }
     updTop(); draw();
