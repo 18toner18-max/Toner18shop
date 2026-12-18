@@ -6,15 +6,13 @@
   <title>Мой Магазин</title>
   <style>
     body { font-family: sans-serif; background: #fff; color: #000; margin: 0; padding: 12px; padding-bottom: 100px; }
-    .dealer-bar { background: #1e293b; color: #fff; padding: 10px 12px; border-radius: 10px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; font-size: 13px; }
-    .dealer-btn { background: #3390ec; color: #fff; border: none; border-radius: 6px; padding: 6px 10px; font-size: 12px; font-weight: 600; cursor: pointer; }
-    .dealer-btn.exit { background: #ef4444; }
-    .modal-bg { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.6); display: none; align-items: center; justify-content: center; z-index: 100; padding: 16px; }
-    .modal { background: #fff; border-radius: 14px; padding: 16px; width: 100%; max-width: 340px; box-sizing: border-box; }
-    .modal h3 { margin: 0 0 10px 0; font-size: 16px; }
-    .tabs { display: flex; gap: 6px; margin-bottom: 10px; }
-    .tab { flex: 1; padding: 7px; border: 1px solid #cbd5e1; background: #f8fafc; border-radius: 7px; font-size: 12px; font-weight: 600; cursor: pointer; }
-    .tab.active { background: #3390ec; color: #fff; border-color: #3390ec; }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; background: #f1f5f9; padding: 8px 12px; border-radius: 10px; margin-bottom: 12px; font-size: 13px; }
+    .price-mode { font-weight: 700; color: #0f172a; }
+    .price-mode.dealer { color: #16a34a; }
+    .dealer-btn { background: #0f172a; color: #fff; border: none; border-radius: 7px; padding: 6px 10px; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .modal-bg { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 100; align-items: center; justify-content: center; padding: 16px; }
+    .modal-box { background: #fff; border-radius: 14px; padding: 16px; width: 100%; max-width: 340px; box-sizing: border-box; }
+    .modal-title { font-size: 16px; font-weight: 700; margin-bottom: 10px; }
     .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .card { background: #f4f4f5; border-radius: 12px; padding: 10px; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; }
     .photo-box { position: relative; width: 100%; height: 105px; border-radius: 8px; background: #3390ec; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 13px; text-align: center; padding: 6px; box-sizing: border-box; line-height: 1.25; }
@@ -23,7 +21,7 @@
     .select-box, .meter-input { width: 100%; box-sizing: border-box; padding: 7px; border: 1px solid #cbd5e1; border-radius: 7px; font-size: 12px; background: #fff; }
     .hint-box { font-size: 11px; color: #475569; background: #e2e8f0; padding: 5px 7px; border-radius: 6px; line-height: 1.3; }
     .price { font-size: 15px; font-weight: 700; color: #111; margin-top: 2px; }
-    .old-price { font-size: 11px; color: #94a3b8; text-decoration: line-through; font-weight: normal; margin-left: 4px; }
+    .old-price { font-size: 11px; color: #64748b; text-decoration: line-through; margin-right: 4px; font-weight: 400; }
     .btn-add { background: #3390ec; color: #fff; border: none; border-radius: 8px; padding: 9px; font-weight: 600; font-size: 13px; cursor: pointer; width: 100%; }
     .cart-box { margin-top: 16px; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px; display: none; }
     .cart-item { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-bottom: 1px solid #f1f5f9; font-size: 12px; }
@@ -35,33 +33,23 @@
   </style>
 </head>
 <body>
-  <div class="dealer-bar">
-    <span id="dealer-status">Розничные цены</span>
-    <button class="dealer-btn" id="dealer-toggle-btn" onclick="openModal()">Вход для дилеров</button>
+
+  <div class="top-bar">
+    <span class="price-mode" id="mode-label">Розничная цена</span>
+    <button class="dealer-btn" id="dealer-btn" onclick="openDealerModal()">Вход для дилеров</button>
   </div>
 
   <div class="modal-bg" id="dealer-modal">
-    <div class="modal">
-      <h3>Кабинет дилера (-15%)</h3>
-      <div class="tabs">
-        <button class="tab active" id="tab-reg" onclick="switchTab('reg')">Регистрация</button>
-        <button class="tab" id="tab-login" onclick="switchTab('login')">Уже есть пароль</button>
+    <div class="modal-box">
+      <div class="modal-title">Регистрация дилера (-15%)</div>
+      <div style="font-size:12px; color:#475569;">Заполните данные студии, чтобы активировать оптовую скидку 15% на весь каталог.</div>
+      <input type="text" id="d-studio" class="input-field" placeholder="Название студии / автосервиса">
+      <input type="text" id="d-name" class="input-field" placeholder="Ваше имя">
+      <input type="tel" id="d-phone" class="input-field" placeholder="Номер телефона">
+      <div style="display:flex; gap:8px; margin-top:12px;">
+        <button class="btn-add" style="background:#16a34a;" id="reg-btn" onclick="registerDealer()">Активировать -15%</button>
+        <button class="btn-add" style="background:#94a3b8; width:40%;" onclick="closeDealerModal()">Закрыть</button>
       </div>
-      <div id="form-reg">
-        <input type="text" id="d-studio" class="input-field" placeholder="Название студии / автосервиса *">
-        <input type="text" id="d-city" class="input-field" placeholder="Город *">
-        <input type="text" id="d-name" class="input-field" placeholder="Ваше имя *">
-        <input type="tel" id="d-phone" class="input-field" placeholder="Телефон *">
-        <input type="text" id="d-link" class="input-field" placeholder="Ссылка на ВК / ТГ / карты">
-        <button class="btn-add" style="margin-top:12px;background:#22c55e;" id="reg-btn" onclick="registerDealer()">Получить доступ (-15%)</button>
-      </div>
-      <div id="form-login" style="display:none;">
-        <input type="text" id="l-studio" class="input-field" placeholder="Название студии *">
-        <input type="tel" id="l-phone" class="input-field" placeholder="Телефон *">
-        <input type="password" id="l-pass" class="input-field" placeholder="Пароль дилера *">
-        <button class="btn-add" style="margin-top:12px;" onclick="loginDealer()">Войти</button>
-      </div>
-      <button class="btn-add" style="margin-top:8px;background:#94a3b8;" onclick="closeModal()">Закрыть</button>
     </div>
   </div>
 
@@ -75,3 +63,123 @@
     <input type="tel" id="phone" class="input-field" placeholder="Ваш телефон для связи">
   </div>
   <div class="checkout-bar" id="bar"><button class="checkout-btn" id="btn" onclick="sendOrder()">Оформить заказ</button></div>
+
+  <script>
+    const TOKEN = "9080423833:AAHiWyokQhI6qOObX-J-DMmuUdyDHm62d9s";
+    const MY_ID = "";
+    const API_BASE = "https://telegram.org" + TOKEN;
+
+    const films = [
+      { id: 1, title: "Тонировка Quantum PHP", label: "Тонировка Quantum PHP", badge: "", percents: ["5%", "15%", "20%", "35%", "50%"], prices: { lob: 956, bok: 638, pogon: 869 } },
+      { id: 2, title: "Тонировка NDFOS", label: "Тонировка NDFOS", badge: "", percents: ["5%", "15%", "35%"], prices: { lob: 1348, bok: 898, pogon: 1225 } },
+      { id: 3, title: "Тонировка Quantum CERAMIC", label: "Quantum CERAMIC", badge: "Хит", percents: ["3%", "5%", "15%", "20%", "35%", "50%", "70%"], prices: { lob: 1089, bok: 726, pogon: 990 } }
+    ];
+
+    let cart = [];
+    let isSending = false;
+    let dealer = JSON.parse(localStorage.getItem('toner_dealer')) || null;
+
+    function getPrice(basePrice) {
+      return dealer ? Math.round(basePrice * 0.85) : basePrice;
+    }
+
+    function updateHeader() {
+      const lbl = document.getElementById('mode-label');
+      const btn = document.getElementById('dealer-btn');
+      if (dealer) {
+        lbl.innerText = `Дилер: ${dealer.studio} (-15%)`;
+        lbl.classList.add('dealer');
+        btn.innerText = "Выйти";
+        btn.onclick = logoutDealer;
+        document.getElementById('phone').value = dealer.phone;
+      } else {
+        lbl.innerText = "Розничная цена";
+        lbl.classList.remove('dealer');
+        btn.innerText = "Вход для дилеров";
+        btn.onclick = openDealerModal;
+      }
+    }
+
+    function openDealerModal() {
+      document.getElementById('dealer-modal').style.display = 'flex';
+    }
+
+    function closeDealerModal() {
+      document.getElementById('dealer-modal').style.display = 'none';
+    }
+
+    function logoutDealer() {
+      localStorage.removeItem('toner_dealer');
+      dealer = null;
+      cart = [];
+      updateHeader();
+      renderCatalog();
+      renderCart();
+    }
+
+    async function sendToAdmin(text) {
+      let tid = MY_ID;
+      if (!tid) {
+        const u = await fetch(API_BASE + "/getUpdates").then(r => r.json());
+        tid = (u.result && u.result.length) ? u.result[u.result.length - 1].message.chat.id : null;
+      }
+      if (!tid) throw new Error("Напишите любое слово боту @Toner18shop_bot!");
+      const res = await fetch(API_BASE + "/sendMessage", {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ chat_id: tid, text: text })
+      });
+      if (!res.ok) throw new Error("Ошибка отправки в Telegram");
+      return tid;
+    }
+
+    async function registerDealer() {
+      const studio = document.getElementById('d-studio').value.trim();
+      const name = document.getElementById('d-name').value.trim();
+      const phone = document.getElementById('d-phone').value.trim();
+
+      if (!studio || !name || !phone) {
+        return alert("Заполните все поля: студию, имя и телефон.");
+      }
+
+      const regBtn = document.getElementById('reg-btn');
+      regBtn.disabled = true;
+      regBtn.innerText = "Сохранение...";
+
+      const msg = `🔥 Новый дилер зарегистрировался!\nСтудия: ${studio}\nИмя: ${name}\nТелефон: ${phone}\nСкидка: -15%`;
+
+      try {
+        await sendToAdmin(msg);
+        dealer = { studio, name, phone };
+        localStorage.setItem('toner_dealer', JSON.stringify(dealer));
+        cart = [];
+        closeDealerModal();
+        updateHeader();
+        renderCatalog();
+        renderCart();
+        alert("✅ Скидка 15% активирована!");
+      } catch (e) {
+        alert("Ошибка: " + e.message);
+      } finally {
+        regBtn.disabled = false;
+        regBtn.innerText = "Активировать -15%";
+      }
+    }
+
+    function formatPriceHtml(basePrice) {
+      const finalPrice = getPrice(basePrice);
+      if (dealer) {
+        return `<span class="old-price">${basePrice} ₽</span>${finalPrice} ₽`;
+      }
+      return `${finalPrice} ₽`;
+    }
+
+    function renderCatalog() {
+      const box = document.getElementById('catalog');
+      box.innerHTML = '';
+      films.forEach(f => {
+        const opts = f.percents.map(p => `<option value="${p}">${p}</option>`).join('');
+        const b = f.badge ? `<span class="badge">${f.badge}</span>` : '';
+        const txt = f.id === 3 ? `${f.label} 3%<br>(85% защита от ИК)` : `${f.label} 5%`;
+        const finalLob = getPrice(f.prices.lob);
+        box.innerHTML += `
