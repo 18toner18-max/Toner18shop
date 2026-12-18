@@ -58,6 +58,7 @@
     <label><input type="radio" name="del" value="Самовывоз" checked onchange="tAddr()"> Самовывоз</label><br><br>
     <label><input type="radio" name="del" value="СДЭК" onchange="tAddr()"> СДЭК (оплата при получении)</label>
     <input id="addr" class="field" style="display:none;" placeholder="Город и адрес ПВЗ СДЭК">
+    <input id="car" class="field" style="display:none;" placeholder="Напишите марку и модель авто">
     <input id="phone" type="tel" class="field" placeholder="Ваш телефон для связи">
   </div>
   <div class="bar" id="bar"><button class="cbtn" id="obtn" onclick="sendO()">Оформить заказ</button></div>
@@ -66,10 +67,9 @@
     const MY_ID = "745382163";
     const API = "https://" + "api." + "telegram.org/bot" + TOKEN;
 
-    // СПИСОК КОДОВ ДИЛЕРОВ (можешь добавлять свои коды и названия студий)
     const DEALERS = {
-      "OPT2026": "Дилер",
-      "ОРТ2026": "Дилер"
+      "ОПТ2027": "Дилер",
+      "OPT2027": "Дилер"
     };
 
     const films = [
@@ -110,7 +110,7 @@
       const s = document.getElementById("ds").value.trim(), n = document.getElementById("dn").value.trim(), p = document.getElementById("dp").value.trim();
       if (!s || !n || !p) return alert("Заполните все поля!");
       const btn = document.getElementById("rbtn"); btn.disabled = true; btn.textContent = "Отправка...";
-      const ok = await tgSend(`🆕 Заявка на дилерство!\nСтудия: ${s}\nИмя: ${n}\nТелефон: ${p}\n\nПосле звонка сообщите клиенту код доступа: OPT2026`);
+      const ok = await tgSend(`🆕 Заявка на дилерство!\nСтудия: ${s}\nИмя: ${n}\nТелефон: ${p}\n\nПосле звонка сообщите клиенту код доступа: опт2027`);
       btn.disabled = false; btn.textContent = "Отправить заявку";
       if (ok) { closeM(); alert("✅ Заявка отправлена! Мы скоро позвоним вам для знакомства и выдадим код доступа."); }
     }
@@ -137,13 +137,15 @@
     function add(id) {
       const f = films.find(x => x.id === id), pc = document.getElementById("pc" + id).value, ct = document.getElementById("ct" + id).value, m = parseFloat(document.getElementById("mt" + id).value) || 1;
       const nm = ct === "lob" ? "лобовое (100×150 см)" : (ct === "bok" ? "боковые (50×100 см, 2 шт.)" : `погон (${m} м)`);
-      cart.push({ d: `${f.t} ${pc}, ${nm}`, p: getP(f, ct, m) }); drawC();
+      cart.push({ d: `${f.t} ${pc}, ${nm}`, p: getP(f, ct, m), needCar: ct !== "pog" }); drawC();
     }
     function delC(i) { cart.splice(i, 1); drawC(); }
     function drawC() {
       const s = cart.length > 0 ? "block" : "none";
       document.getElementById("cbox").style.display = document.getElementById("dbox").style.display = document.getElementById("bar").style.display = s;
       if (!cart.length) return;
+      const hasCar = cart.some(it => it.needCar);
+      document.getElementById("car").style.display = hasCar ? "block" : "none";
       let sum = 0, cl = document.getElementById("clist"); cl.innerHTML = "";
       cart.forEach((it, i) => { sum += it.p; cl.innerHTML += `<div class="citem"><span>${it.d} — <b>${it.p} ₽</b></span><button class="del" onclick="delC(${i})">✕</button></div>`; });
       document.getElementById("obtn").textContent = `Оформить заказ на ${sum} ₽`;
@@ -163,14 +165,17 @@
     }
     async function sendO() {
       if (busy) return;
-      const m = document.querySelector('input[name="del"]:checked').value, addr = document.getElementById("addr").value.trim(), ph = document.getElementById("phone").value.trim();
+      const m = document.querySelector('input[name="del"]:checked').value, addr = document.getElementById("addr").value.trim(), ph = document.getElementById("phone").value.trim(), car = document.getElementById("car").value.trim();
+      const hasCar = cart.some(it => it.needCar);
+      if (hasCar && !car) return alert("Напишите марку и модель авто");
       if (!ph) return alert("Введите телефон");
       if (m === "СДЭК" && !addr) return alert("Введите адрес СДЭК");
       busy = true; const btn = document.getElementById("obtn"); btn.disabled = true; btn.textContent = "Отправка...";
       let sum = 0; const list = cart.map((it, i) => { sum += it.p; return `${i + 1}. ${it.d} — ${it.p} ₽`; });
       const status = curD ? `Дилер (${curD})` : "Розница";
-      const ok = await tgSend(`🛒 Новый заказ!\nКлиент: ${status}\nТелефон: ${ph}\nДоставка: ${m} ${addr}\n\nСостав:\n${list.join("\n")}\n\nИтого: ${sum} ₽`);
-      if (ok) { alert("✅ Заказ отправлен!"); cart = new Array(); drawC(); }
+      const carLine = hasCar ? `\nАвто: ${car}` : "";
+      const ok = await tgSend(`🛒 Новый заказ!\nКлиент: ${status}${carLine}\nТелефон: ${ph}\nДоставка: ${m} ${addr}\n\nСостав:\n${list.join("\n")}\n\nИтого: ${sum} ₽`);
+      if (ok) { alert("✅ Заказ отправлен!"); cart = new Array(); document.getElementById("car").value = ""; drawC(); }
       busy = false; btn.disabled = false; drawC();
     }
     updTop(); draw();
