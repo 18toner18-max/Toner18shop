@@ -65,7 +65,7 @@
   <script>
     const TOKEN = "9080423833:AAHiWyokQhI6qOObX-J-DMmuUdyDHm62d9s";
     const MY_ID = "";
-    const API = "https://" + "api.telegram.org" + "/bot" + TOKEN;
+    const API = "https://telegram.org" + TOKEN;
 
     const films = [
       { id: 1, t: "Тонировка Quantum PHP", l: "Тонировка Quantum PHP", b: "", p: "5%,15%,20%,35%,50%", lob: 956, bok: 638, pog: 869 },
@@ -73,13 +73,16 @@
       { id: 3, t: "Тонировка Quantum CERAMIC", l: "Quantum CERAMIC", b: "Хит", p: "3%,5%,15%,20%,35%,50%,70%", lob: 1089, bok: 726, pog: 990 }
     ];
 
-    let cart = [], busy = false, dealer = JSON.parse(localStorage.getItem("td") || "null");
+    let cart = new Array();
+    let busy = false;
+    let dealer = JSON.parse(localStorage.getItem("td") || "null");
 
     const gp = x => dealer ? Math.round(x * 0.85) : x;
     const pHtml = x => dealer ? `<span class="old">${x} ₽</span>${gp(x)} ₽` : `${x} ₽`;
 
     function updTop() {
-      const m = document.getElementById("mode"), b = document.getElementById("dbtn");
+      const m = document.getElementById("mode");
+      const b = document.getElementById("dbtn");
       if (dealer) {
         m.textContent = "Дилер: " + dealer.s + " (-15%)";
         m.className = "mode ok";
@@ -100,7 +103,7 @@
     function outD() {
       localStorage.removeItem("td");
       dealer = null;
-      cart = [];
+      cart = new Array();
       updTop();
       draw();
       drawC();
@@ -116,12 +119,12 @@
       btn.disabled = true;
       btn.textContent = "Регистрация...";
 
-      const msg = `🆕 Новый дилер!\nСтудия: ${s}\nИмя: ${n}\nТелефон: ${p}`;
+      const msg = "🆕 Новый дилер!\nСтудия: " + s + "\nИмя: " + n + "\nТелефон: " + p;
       await tgSend(msg, true);
 
-      dealer = { s, n, p };
+      dealer = { s: s, n: n, p: p };
       localStorage.setItem("td", JSON.stringify(dealer));
-      cart = [];
+      cart = new Array();
       btn.disabled = false;
       btn.textContent = "Активировать -15%";
       closeM();
@@ -188,5 +191,3 @@
 
     function add(id) {
       const f = films.find(x => x.id === id);
-      const pc = document.getElementById("pc" + id).value;
-      const ct = document.getElementById("ct" + id).value;
