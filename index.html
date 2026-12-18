@@ -71,15 +71,12 @@
     const MY_ID = "745382163";
     const API = "https://" + "api." + "telegram.org/bot" + TOKEN;
     const DEALERS = { "ОПТ2027": "Дилер", "OPT2027": "Дилер" };
-
     const cats = [
       { id: "ton", title: "Тонировочные плёнки", open: true },
       { id: "ppf", title: "Антигравийные плёнки", open: false },
       { id: "tool", title: "Инструмент", open: false },
       { id: "arch", title: "Архитектурные плёнки", open: false }
     ];
-
-    // type: "film" (тонировка), "pog" (погонными метрами), "item" (штучный товар)
     const items = [
       { id: 1, cat: "ton", type: "film", t: "Тонировка Quantum PHP", l: "Quantum PHP", b: "", p: "5%,15%,20%,35%,50%", lob: 956, d_lob: 867, bok: 638, d_bok: 578, pog: 869, d_pog: 788 },
       { id: 2, cat: "ton", type: "film", t: "Тонировка NDFOS", l: "NDFOS", b: "", p: "5%,15%,35%", lob: 1348, d_lob: 1258, bok: 898, d_bok: 838, pog: 1225, d_pog: 1143 },
@@ -89,10 +86,8 @@
       { id: 6, cat: "tool", type: "item", t: "Выгонка (пример)", l: "Выгонка полиуретановая", b: "", info: "Для выгона воды", price: 350, d_price: 300 },
       { id: 7, cat: "arch", type: "pog", t: "Архитектурная зеркальная (пример)", l: "Серебро 15%", b: "", info: "Ширина рулона: 152 см", pog: 1100, d_pog: 950 }
     ];
-
     let cart = new Array(), busy = false, curD = localStorage.getItem("dName") || "";
     const pHtml = (r, d) => curD ? `<span class="old">${r} ₽</span>${d} ₽` : `${r} ₽`;
-
     function updTop() {
       const m = document.getElementById("mode"), b = document.getElementById("dbtn");
       if (curD) { m.textContent = "Дилерский прайс"; m.className = "mode ok"; b.textContent = "Выйти"; b.onclick = outD; }
@@ -100,16 +95,12 @@
     }
     const openM = () => { document.getElementById("dcode").value = ""; document.getElementById("modal").style.display = "flex"; };
     const closeM = () => document.getElementById("modal").style.display = "none";
-
     function loginD() {
       const raw = document.getElementById("dcode").value.trim().toUpperCase();
       if (!raw || !DEALERS[raw]) return alert("❌ Неверный код! Оставьте заявку ниже, мы позвоним и выдадим код.");
-      curD = DEALERS[raw]; localStorage.setItem("dName", curD);
-      cart = new Array(); closeM(); updTop(); draw(); drawC();
-      alert("✅ Включён дилерский прайс!");
+      curD = DEALERS[raw]; localStorage.setItem("dName", curD); cart = new Array(); closeM(); updTop(); draw(); drawC(); alert("✅ Включён дилерский прайс!");
     }
     function outD() { localStorage.removeItem("dName"); curD = ""; cart = new Array(); updTop(); draw(); drawC(); }
-
     async function regD() {
       const s = document.getElementById("ds").value.trim(), n = document.getElementById("dn").value.trim(), p = document.getElementById("dp").value.trim();
       if (!s || !n || !p) return alert("Заполните все поля!");
@@ -118,19 +109,16 @@
       btn.disabled = false; btn.textContent = "Отправить заявку";
       if (ok) { closeM(); alert("✅ Заявка отправлена! Мы скоро позвоним вам для знакомства и выдадим код доступа."); }
     }
-
     function togCat(id) {
       const c = cats.find(x => x.id === id); c.open = !c.open;
       document.getElementById("acc_" + id).className = "acc" + (c.open ? " open" : "");
       document.getElementById("arr_" + id).textContent = c.open ? "▲" : "▼";
       document.getElementById("pan_" + id).className = "panel" + (c.open ? " open" : "");
     }
-
     function draw() {
       const catBox = document.getElementById("cat"); catBox.innerHTML = "";
       cats.forEach(c => {
-        const list = items.filter(x => x.cat === c.id);
-        let cards = "";
+        const list = items.filter(x => x.cat === c.id); let cards = "";
         list.forEach(f => {
           const bd = f.b ? `<span class="badge">${f.b}</span>` : "";
           if (f.type === "film") {
@@ -149,7 +137,6 @@
         catBox.innerHTML += `<div class="acc${c.open ? " open" : ""}" id="acc_${c.id}" onclick="togCat('${c.id}')"><span>${c.title}</span><span id="arr_${c.id}">${c.open ? "▲" : "▼"}</span></div><div class="panel${c.open ? " open" : ""}" id="pan_${c.id}"><div class="grid">${cards}</div></div>`;
       });
     }
-
     function calc(id) {
       const f = items.find(x => x.id === id);
       if (f.type === "film") {
@@ -169,7 +156,6 @@
         document.getElementById("pr" + id).innerHTML = pHtml(f.price * q, f.d_price * q);
       }
     }
-
     function add(id) {
       const f = items.find(x => x.id === id);
       if (f.type === "film") {
@@ -186,10 +172,10 @@
       }
       drawC();
     }
-
     function delC(i) { cart.splice(i, 1); drawC(); }
     function drawC() {
       const s = cart.length > 0 ? "block" : "none";
       document.getElementById("cbox").style.display = document.getElementById("dbox").style.display = document.getElementById("bar").style.display = s;
       if (!cart.length) return;
       document.getElementById("car").style.display = cart.some(it => it.needCar) ? "block" : "none";
+      let sum = 0, cl = document.getElementById("clist"); cl.innerHTML = "";
