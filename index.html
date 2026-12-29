@@ -17,6 +17,9 @@
     .acc.open { background: #0f172a; color: #fff; border-color: #0f172a; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
     .panel { display: none; padding: 10px 0 6px; }
     .panel.open { display: block; }
+    .subtabs { display: flex; gap: 6px; margin-bottom: 10px; overflow-x: auto; }
+    .stab { flex: 1; background: #fff; color: #334155; border: 1px solid #cbd5e1; border-radius: 9px; padding: 8px 6px; font-size: 12px; font-weight: 700; cursor: pointer; text-align: center; white-space: nowrap; }
+    .stab.active { background: #f97316; color: #fff; border-color: #f97316; }
     .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .card { background: #fff; border: 1px solid #e5e7eb; border-radius: 14px; padding: 10px; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; box-shadow: 0 2px 6px rgba(15,23,42,.04); }
     .photo { position: relative; width: 100%; height: 112px; border-radius: 10px; background: linear-gradient(135deg, #272c36 0%, #111317 65%, #3b121e 100%); border: 1px solid #2a303c; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px; text-align: center; padding: 6px; box-sizing: border-box; line-height: 1.25; cursor: pointer; overflow: hidden; }
@@ -30,6 +33,7 @@
     .sel, .inp { width: 100%; box-sizing: border-box; padding: 7px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 12px; background: #f9fafb; color: #111827; margin-bottom: 5px; }
     .vlt-static { width: 100%; box-sizing: border-box; padding: 6px 8px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 11px; font-weight: 600; background: #f8fafc; color: #334155; margin-bottom: 5px; }
     .hint { font-size: 11px; color: #4b5563; background: #f3f4f6; padding: 6px 7px; border-radius: 7px; line-height: 1.35; margin-bottom: 5px; }
+    .mlbl { font-size: 10px; color: #64748b; margin-bottom: 3px; font-weight: 600; }
     .price { font-size: 16px; font-weight: 800; color: #111827; }
     .old { font-size: 11px; color: #9ca3af; text-decoration: line-through; margin-right: 5px; font-weight: 400; }
     .btn { background: #f97316; color: #fff; border: none; border-radius: 9px; padding: 9px; font-weight: 700; font-size: 13px; cursor: pointer; width: 100%; margin-top: 6px; box-shadow: 0 2px 4px rgba(249,115,22,.25); }
@@ -47,6 +51,7 @@
     .gal.white-bg img { background: #fff; }
     .gal-ph { width: 100%; height: 150px; background: linear-gradient(135deg, #272c36 0%, #111317 65%, #3b121e 100%); border: 1px solid #2a303c; color: #fff; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-weight: bold; text-align: center; padding: 12px; box-sizing: border-box; margin-top: 10px; }
     .desc { font-size: 13px; color: #374151; line-height: 1.45; margin: 10px 0; white-space: pre-line; }
+    .empty-sub { background: #fff; border: 1px dashed #cbd5e1; border-radius: 12px; padding: 18px; text-align: center; color: #64748b; font-size: 12px; }
   </style>
 </head>
 <body>
@@ -104,11 +109,16 @@
     const API = "https://api.telegram.org/bot" + TOKEN;
     const DEALERS = { "ОПТ2027": "Дилер", "OPT2027": "Дилер" };
 
+    let ppfSub = "body";
     const cats = [
       { id: "ton", title: "Тонировочные плёнки", open: true },
       { id: "aterm", title: "Атермальные плёнки", open: false },
       { id: "cham", title: "Плёнки Хамелеон", open: false },
-      { id: "ppf", title: "Антигравийные плёнки", open: false },
+      { id: "ppf", title: "Антигравийные плёнки", open: false, subs: [
+        { id: "body", title: "Для кузова" },
+        { id: "optic", title: "Для оптики" },
+        { id: "glass", title: "Для стекла" }
+      ]},
       { id: "tool", title: "Инструмент", open: false },
       { id: "arch", title: "Архитектурные плёнки", open: false }
     ];
@@ -133,7 +143,19 @@
       { id: 17, cat: "cham", type: "pog", t: "Хамелеон Solarnex Blue 83%", l: "Solarnex Blue 83%", b: "Хит", info: "Светопропускание: 83% • Ширина: 152 см", pog: 3576, d_pog: 3150, photos: P.chamBlue ? [...P.chamBlue].reverse() : [], desc: "Solarnex Blue 83% — нанокерамическая атермальная плёнка хамелеон с насыщенным сине-голубым переливом\n\n• Светопропускание (VLT): 83%\n• Оттенок перелива: синий / голубой\n• Защита от УФ-излучения (UV): 99%\n• Защита от ИК-излучения (IR): 45%\n• Ширина рулона: 1,52 м\n• Длина рулона: 30 м\n• Срок службы: 6 лет" },
       { id: 18, cat: "cham", type: "pog", t: "Хамелеон Rhino Red 83%", l: "Rhino Red 83%", b: "", info: "Светопропускание: 83% • Ширина: 152 см", pog: 2934, d_pog: 2580, photos: P.chamRed || [], desc: "Rhino Red 83% — атермальная плёнка хамелеон с эффектным красно-рубиновым переливом\n\n• Светопропускание (VLT): 83%\n• Оттенок перелива: красный / закат\n• Защита от УФ-излучения (UV): 99%\n• Защита от ИК-излучения (IR): 80%\n• Ширина рулона: 1,52 м\n• Длина рулона: 30 м\n• Срок службы: 5 лет" },
       { id: 19, cat: "cham", type: "pog", t: "Хамелеон Rhino Red Rose 90%", l: "Rhino Red Rose 90%", b: "ГОСТ", info: "Светопропускание: 90% • Ширина: 152 см", pog: 2934, d_pog: 2580, photos: P.chamRose || [], desc: "Rhino CH 90 Red Rose — атермальная плёнка хамелеон с нежным красно-розовым переливом и высоким светопропусканием 90% (проходит по ГОСТ)\n\n• Светопропускание (VLT): 90%\n• Оттенок перелива: красно-розовый\n• Защита от УФ-излучения (UV): 99%\n• Защита от ИК-излучения (IR): 80%\n• Ширина рулона: 1,52 м\n• Длина рулона: 30 м\n• Срок службы: 5 лет" },
-      { id: 4, cat: "ppf", type: "pog", t: "Полиуретан (пример)", l: "Полиуретан 190 мкм", b: "", info: "Ширина рулона: 152 см", pog: 3500, d_pog: 3000, photos: [], desc: "Антигравийный полиуретан с самовосстанавливающимся топкоутом. Надёжная защита от сколов, пескоструя и реагентов." },
+      { id: 20, cat: "ppf", sub: "body", type: "pog", step: 0.1, t: "REVOLUTION 7.5 (190 мкм)", l: "REVOLUTION 7.5<br>190 мкм", b: "", info: "Ширина: 152 см • Погонный метр", pog: 2118, d_pog: 1982, photos: [], desc: "REVOLUTION 7.5 — антигравийная полиуретановая плёнка для защиты кузова автомобиля\n\n• Материал: полиуретан (TPU)\n• Поверхность: прозрачная глянцевая\n• Толщина: 190 мкм\n• Верхний слой: твёрдый Top Coat (устойчив к царапинам)\n• Ширина рулона: 1,52 м\n• Длина рулона: 15 м" },
+      { id: 21, cat: "ppf", sub: "body", type: "pog", step: 0.1, t: "Monstershield Ultra PCU (190 мкм)", l: "Monstershield<br>Ultra PCU", b: "", info: "Ширина: 152 см • Погонный метр", pog: 2800, d_pog: 2740, photos: [], desc: "Monstershield Ultra PCU — антигравийная плёнка нового поколения (поликарбонат-уретан) для кузова\n\n• Материал: поликарбонат-уретан (PCU)\n• Поверхность: прозрачная глянцевая без шагрени\n• Толщина: 190 мкм\n• Верхний слой: твёрдый Top Coat с эффектом самовосстановления\n• Свойства: выраженный гидрофоб, высокая эластичность, стойкость к пожелтению и химии\n• Ширина рулона: 1,52 м\n• Длина рулона: 15 м\n• Срок службы: до 5 лет" },
+      { id: 22, cat: "ppf", sub: "body", type: "pog", step: 0.1, t: "Quantum ROCKET (190 мкм)", l: "Quantum ROCKET<br>190 мкм", b: "Хит", info: "Ширина: 152 см • Погонный метр", pog: 4667, d_pog: 4567, photos: [], desc: "Quantum ROCKET — антигравийная полиуретановая плёнка для надёжной защиты кузова\n\n• Материал: термополиуретан (TPU)\n• Поверхность: прозрачная глянцевая\n• Толщина: 190 мкм\n• Верхний слой: твёрдый Top Coat (не трескается при растяжении)\n• Клеевой слой: PSA\n• Свойства: самовосстановление при нагреве, гидрофобный эффект, устойчивость к химии и пожелтению\n• Ширина рулона: 1,52 м\n• Длина рулона: 15 м\n• Срок службы: 5 лет" },
+      { id: 26, cat: "ppf", sub: "optic", type: "pog", step: 0.1, t: "Solarnex TPH Dark Black (гибрид)", l: "Solarnex TPH<br>Dark Black", b: "", info: "Ширина: 60 см • Погонный метр", pog: 700, d_pog: 653, photos: [], desc: "Solarnex TPH Dark Black — чёрная гибридная плёнка для защиты и стайлинга фар и фонарей\n\n• Материал: гибрид (TPH)\n• Оттенок: чёрный глянец\n• Верхний слой: защитный Top Coat\n• Ширина рулона: 60 см\n• Длина рулона: 15 м" },
+      { id: 27, cat: "ppf", sub: "optic", type: "pog", step: 0.1, t: "Solarnex TPH Gray (гибрид)", l: "Solarnex TPH<br>Gray", b: "", info: "Ширина: 60 см • Погонный метр", pog: 700, d_pog: 653, photos: [], desc: "Solarnex TPH Gray — серая гибридная плёнка для защиты и притемнения фар и фонарей\n\n• Материал: гибрид (TPH)\n• Оттенок: серый глянец\n• Верхний слой: защитный Top Coat\n• Ширина рулона: 60 см\n• Длина рулона: 15 м" },
+      { id: 28, cat: "ppf", sub: "optic", type: "pog", step: 0.1, t: "Xsel Photochromic Violet (30 см)", l: "Xsel Фотохром<br>Фиолет 30 см", b: "", info: "Ширина: 30 см • Погонный метр", pog: 1733, d_pog: 1617, photos: [], desc: "Xsel Photochromic Violet — фотохромная полиуретановая плёнка для оптики, меняющая оттенок на фиолетовый на солнце\n\n• Материал: полиуретан (TPU)\n• Эффект: прозрачная в тени / ночью, фиолетовый оттенок под УФ-лучами\n• Толщина: 200 мкм\n• Верхний слой: самовосстанавливающийся Top Coat\n• Ширина рулона: 30 см\n• Длина рулона: 15 м" },
+      { id: 25, cat: "ppf", sub: "optic", type: "pog", step: 0.1, t: "Solarnex TPU Gray (для оптики)", l: "Solarnex<br>TPU Gray", b: "Хит", info: "Ширина: 60 см • Погонный метр", pog: 2600, d_pog: 2427, photos: [], desc: "Solarnex TPU Gray — серая полиуретановая плёнка для защиты и тонирования автомобильной оптики\n\n• Материал: полиуретан (TPU)\n• Оттенок: серый (Gray, VLT ~53%)\n• Толщина: 170 мкм\n• Верхний слой: глянцевый Top Coat с самовосстановлением при нагреве\n• Ширина рулона: 60 см\n• Длина рулона: 15 м" },
+      { id: 23, cat: "ppf", sub: "optic", type: "pog", step: 0.1, t: "Solarnex TPU Dark (для оптики)", l: "Solarnex<br>TPU Dark", b: "", info: "Ширина: 60 см • Погонный метр", pog: 2600, d_pog: 2427, photos: [], desc: "Solarnex TPU Dark — тёмная полиуретановая плёнка для защиты и стайлинга фар и фонарей\n\n• Материал: полиуретан (TPU)\n• Оттенок: тёмный (чёрный глянец)\n• Толщина: 170 мкм\n• Верхний слой: глянцевый Top Coat с самовосстановлением при нагреве\n• Ширина рулона: 60 см\n• Длина рулона: 15 м" },
+      { id: 24, cat: "ppf", sub: "optic", type: "pog", step: 0.1, t: "Solarnex TPU Smoke (для оптики)", l: "Solarnex<br>TPU Smoke", b: "", info: "Ширина: 60 см • Погонный метр", pog: 2600, d_pog: 2427, photos: [], desc: "Solarnex TPU Smoke — дымчатая полиуретановая плёнка для защиты и лёгкого притемнения фар и фонарей\n\n• Материал: полиуретан (TPU)\n• Оттенок: дымчатый (Smoke, VLT ~60%)\n• Толщина: 170 мкм\n• Верхний слой: глянцевый Top Coat с самовосстановлением при нагреве\n• Ширина рулона: 60 см\n• Длина рулона: 15 м" },
+      { id: 29, cat: "ppf", sub: "optic", type: "pog", step: 0.1, t: "Magnum Photochromic Gray (1,52 м)", l: "Magnum Фотохром<br>Gray 1,52 м", b: "", info: "Ширина: 152 см • Погонный метр", pog: 5300, d_pog: 4947, photos: [], desc: "Magnum Photochromic Gray — фотохромный полиуретан для защиты и автозатемнения оптики\n\n• Материал: полиуретан (TPU)\n• Эффект: затемняется в серый оттенок днём на солнце, ночью полностью прозрачный\n• Толщина: 190 мкм\n• Верхний слой: глянцевый Top Coat с гидрофобным эффектом\n• Ширина рулона: 1,52 м\n• Длина рулона: 15 м\n• Срок службы: 5 лет" },
+      { id: 30, cat: "ppf", sub: "glass", type: "pog", step: 0.1, t: "Magnum T5% (защита + тонировка 2 в 1)", l: "Magnum T5%<br>TPU 2 в 1", b: "", info: "Светопропускание: 5% • Ширина: 152 см", pog: 3827, d_pog: 3745, photos: [], desc: "Magnum T5% — тонированный полиуретан 2 в 1 для наружной защиты и тонирования стёкол (панорамные крыши, люки, задние стёкла и форточки — полностью скрывает шелкографию)\n\n• Материал: термополиуретан (TPU)\n• Светопропускание (VLT): 5%\n• Оттенок: насыщенный чёрный\n• Толщина: 190 мкм\n• Верхний слой: глянцевый самовосстанавливающийся Top Coat с гидрофобом\n• Защита от УФ-излучения (UV): 99%\n• Ширина рулона: 1,52 м\n• Длина рулона: 15 м" },
+      { id: 31, cat: "ppf", sub: "glass", type: "pog", step: 0.1, t: "Magnum T25% (защита + тонировка 2 в 1)", l: "Magnum T25%<br>TPU 2 в 1", b: "", info: "Светопропускание: 25% • Ширина: 152 см", pog: 3827, d_pog: 3745, photos: [], desc: "Magnum T25% — тонированный полиуретан 2 в 1 для наружной защиты и притемнения стёкол (панорамные крыши, люки, задние полусферы и глухие форточки с шелкографией)\n\n• Материал: термополиуретан (TPU)\n• Светопропускание (VLT): 25%\n• Оттенок: чёрный\n• Толщина: 190 мкм\n• Верхний слой: глянцевый самовосстанавливающийся Top Coat с гидрофобом\n• Защита от УФ-излучения (UV): 99%\n• Ширина рулона: 1,52 м\n• Длина рулона: 15 м" },
+      { id: 32, cat: "ppf", sub: "glass", type: "pog", step: 0.1, t: "Magnum T75% Light Blue (защита + атермал 2 в 1)", l: "Magnum T75%<br>Light Blue", b: "", info: "Светопропускание: 75% • Ширина: 152 см", pog: 3920, d_pog: 3836, photos: [], desc: "Magnum T75% (Light Blue) — светло-голубой атермальный полиуретан 2 в 1 для защиты панорамных крыш, люков и стёкол от сколов, царапин и нагрева\n\n• Материал: термополиуретан (TPU)\n• Светопропускание (VLT): 75%\n• Оттенок: светло-голубой (Light Blue)\n• Толщина: 190 мкм\n• Верхний слой: глянцевый самовосстанавливающийся Top Coat с гидрофобом\n• Защита от УФ-излучения (UV): 99%\n• Ширина рулона: 1,52 м\n• Длина рулона: 15 м" },
       { id: 6, cat: "tool", type: "item", t: "Выгонка (пример)", l: "Выгонка полиуретановая", b: "", info: "Для выгона воды", price: 350, d_price: 300, photos: [], desc: "Мягкая полиуретановая выгонка для деликатного выгона раствора без риска поцарапать плёнку." },
       { id: 5, cat: "tool", type: "item", t: "Гель для установки плёнки", l: "Установочный гель", b: "", info: "Концентрат для монтажа", price: 500, d_price: 420, photos: [], desc: "Профессиональный концентрат для установки тонировочных и антигравийных плёнок. Обеспечивает идеальное скольжение и не оставляет разводов." },
       { id: 7, cat: "arch", type: "pog", t: "Архитектурная зеркальная (пример)", l: "Серебро 15%", b: "", info: "Ширина рулона: 152 см", pog: 1100, d_pog: 950, photos: [], desc: "Солнцезащитная архитектурная плёнка для окон домов, балконов и офисов. Снижает жару летом и убирает блики." }
@@ -188,24 +210,35 @@
       document.getElementById("pan_" + id).className = "panel" + (c.open ? " open" : "");
     }
 
+    function setPpfSub(s) { ppfSub = s; draw(); }
+
     const thumb = (f, tx) => (f.photos && f.photos.length) ? `<img src="${f.photos[0]}" alt="${f.t}"><span class="pbadge">${f.photos.length > 1 ? "📷 " + f.photos.length : "О товаре"}</span>` : `${tx}<span class="pbadge">О товаре</span>`;
 
     function draw() {
       const catBox = document.getElementById("cat"); catBox.innerHTML = "";
       cats.forEach(c => {
-        const list = items.filter(x => x.cat === c.id).sort((a, b) => baseP(a) - baseP(b));
+        let list = items.filter(x => x.cat === c.id);
+        let subHtml = "";
+        if (c.subs) {
+          subHtml = `<div class="subtabs">${c.subs.map(s => `<button class="stab${ppfSub === s.id ? " active" : ""}" onclick="setPpfSub('${s.id}')">${s.title}</button>`).join("")}</div>`;
+          list = list.filter(x => x.sub === ppfSub);
+        }
+        list.sort((a, b) => baseP(a) - baseP(b));
         const cards = list.map(f => {
           const bd = f.b ? `<span class="badge">${f.b}</span>` : "", hasImg = (f.photos && f.photos.length) ? (" has-img" + (f.fit === "contain" ? " contain" : "")) : "";
+          const stp = f.step || 0.5, stpTxt = stp === 0.1 ? "Метраж (кратно 0,1 м):" : "Метраж (кратно 0,5 м):";
           if (f.type === "film") {
             const pArr = f.p.split(","), fp = pArr[0];
             const vltControl = pArr.length > 1 ? `<select class="sel" id="pc${f.id}" onchange="calc(${f.id})">${pArr.map(v => `<option value="${v}">${v}</option>`).join("")}</select>` : `<input type="hidden" id="pc${f.id}" value="${fp}"><div class="vlt-static">Светопропускание: ${fp}</div>`;
             const tx = f.id === 3 ? `${f.l} ${fp}<br>(85% защита от ИК)` : `${f.l} ${fp}`;
-            return `<div class="card"><div><div class="photo${hasImg}" id="lb${f.id}" onclick="openP(${f.id})">${bd}${thumb(f, tx)}</div><div class="title" onclick="openP(${f.id})">${f.t}</div>${vltControl}<select class="sel" id="ct${f.id}" onchange="calc(${f.id})"><option value="lob">На лобовое</option><option value="bok">На боковые (2 шт.)</option><option value="pog">Погонными метрами</option></select><div class="hint" id="hn${f.id}">Размер: 100×150 см<br>Цена: ${curD ? f.d_lob : f.lob} ₽</div><div id="mw${f.id}" style="display:none;"><input type="number" id="mt${f.id}" class="inp" value="1" min="0.5" step="0.5" oninput="calc(${f.id})"></div></div><div><div class="price" id="pr${f.id}">${pHtml(f.lob, f.d_lob)}</div><button class="btn" onclick="add(${f.id})">В корзину</button></div></div>`;
+            return `<div class="card"><div><div class="photo${hasImg}" id="lb${f.id}" onclick="openP(${f.id})">${bd}${thumb(f, tx)}</div><div class="title" onclick="openP(${f.id})">${f.t}</div>${vltControl}<select class="sel" id="ct${f.id}" onchange="calc(${f.id})"><option value="lob">На лобовое</option><option value="bok">На боковые (2 шт.)</option><option value="pog">Погонными метрами</option></select><div class="hint" id="hn${f.id}">Размер: 100×150 см<br>Цена: ${curD ? f.d_lob : f.lob} ₽</div><div id="mw${f.id}" style="display:none;"><div class="mlbl">${stpTxt}</div><input type="number" id="mt${f.id}" class="inp" value="1" min="${stp}" step="${stp}" oninput="calc(${f.id})"></div></div><div><div class="price" id="pr${f.id}">${pHtml(f.lob, f.d_lob)}</div><button class="btn" onclick="add(${f.id})">В корзину</button></div></div>`;
           }
           const isPog = f.type === "pog", rP = isPog ? f.pog : f.price, dP = isPog ? f.d_pog : f.d_price;
-          return `<div class="card"><div><div class="photo${hasImg}" onclick="openP(${f.id})">${bd}${thumb(f, f.l)}</div><div class="title" onclick="openP(${f.id})">${f.t}</div><div class="hint">${f.info}<br>Цена за 1 ${isPog ? "пог. м" : "шт."}: ${curD ? dP : rP} ₽</div><input type="number" id="mt${f.id}" class="inp" value="1" min="${isPog ? "0.5" : "1"}" step="${isPog ? "0.5" : "1"}" oninput="calc(${f.id})"></div><div><div class="price" id="pr${f.id}">${pHtml(rP, dP)}</div><button class="btn" onclick="add(${f.id})">В корзину</button></div></div>`;
+          const qLbl = isPog ? `<div class="mlbl">${stpTxt}</div>` : "";
+          return `<div class="card"><div><div class="photo${hasImg}" onclick="openP(${f.id})">${bd}${thumb(f, f.l)}</div><div class="title" onclick="openP(${f.id})">${f.t}</div><div class="hint">${f.info}<br>Цена за 1 ${isPog ? "пог. м" : "шт."}: ${curD ? dP : rP} ₽</div>${qLbl}<input type="number" id="mt${f.id}" class="inp" value="1" min="${isPog ? stp : "1"}" step="${isPog ? stp : "1"}" oninput="calc(${f.id})"></div><div><div class="price" id="pr${f.id}">${pHtml(rP, dP)}</div><button class="btn" onclick="add(${f.id})">В корзину</button></div></div>`;
         }).join("");
-        catBox.innerHTML += `<div class="acc${c.open ? " open" : ""}" id="acc_${c.id}" onclick="togCat('${c.id}')"><span>${c.title}</span><span id="arr_${c.id}">${c.open ? "▲" : "▼"}</span></div><div class="panel${c.open ? " open" : ""}" id="pan_${c.id}"><div class="grid">${cards}</div></div>`;
+        const bodyHtml = cards ? `<div class="grid">${cards}</div>` : `<div class="empty-sub">Товары в этот раздел скоро добавятся</div>`;
+        catBox.innerHTML += `<div class="acc${c.open ? " open" : ""}" id="acc_${c.id}" onclick="togCat('${c.id}')"><span>${c.title}</span><span id="arr_${c.id}">${c.open ? "▲" : "▼"}</span></div><div class="panel${c.open ? " open" : ""}" id="pan_${c.id}">${subHtml}${bodyHtml}</div>`;
       });
     }
 
