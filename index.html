@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>TONER18 — Магазин плёнок</title>
   <style>
+    html { scroll-behavior: smooth; }
     body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f3f4f6; color: #111827; margin: 0; padding: 12px 12px 100px; max-width: 600px; margin-inline: auto; }
     .top { display: flex; justify-content: space-between; align-items: center; background: #fff; border: 1px solid #e5e7eb; padding: 9px 12px; border-radius: 12px; margin-bottom: 12px; font-size: 13px; box-shadow: 0 1px 2px rgba(0,0,0,.04); }
     .mode { font-weight: 700; color: #0f172a; }
@@ -37,7 +38,8 @@
     .box { margin-top: 14px; background: #fff; border: 1px solid #e5e7eb; border-radius: 14px; padding: 12px; display: none; font-size: 13px; box-shadow: 0 2px 6px rgba(15,23,42,.04); }
     .citem { display: flex; justify-content: space-between; align-items: center; padding: 7px 0; border-bottom: 1px solid #f3f4f6; font-size: 12px; }
     .del { background: #ef4444; color: #fff; border: none; border-radius: 5px; padding: 3px 7px; font-size: 11px; cursor: pointer; margin-left: 6px; }
-    .field { width: 100%; box-sizing: border-box; padding: 9px; border: 1px solid #d1d5db; border-radius: 9px; font-size: 13px; margin-top: 8px; background: #f9fafb; }
+    .field { width: 100%; box-sizing: border-box; padding: 9px; border: 1px solid #d1d5db; border-radius: 9px; font-size: 13px; margin-top: 8px; background: #f9fafb; transition: border-color .2s, box-shadow .2s; }
+    .field.err { border-color: #ef4444; background: #fef2f2; box-shadow: 0 0 0 3px rgba(239,68,68,.18); }
     .bar { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid #e5e7eb; padding: 10px 12px; box-shadow: 0 -4px 14px rgba(15,23,42,.08); display: none; max-width: 600px; margin: 0 auto; z-index: 50; }
     .cbtn { background: #16a34a; color: #fff; border: none; border-radius: 10px; padding: 13px; font-size: 15px; font-weight: 800; width: 100%; cursor: pointer; box-shadow: 0 3px 8px rgba(22,163,74,.25); }
     .gal { display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 10px 0; border-radius: 10px; }
@@ -87,10 +89,11 @@
   <div class="box" id="dbox">
     <b>Доставка:</b><br><br>
     <label><input type="radio" name="del" value="Самовывоз" checked onchange="tAddr()"> Самовывоз</label><br><br>
-    <label><input type="radio" name="del" value="СДЭК" onchange="tAddr()"> СДЭК (оплата при получении)</label>
-    <input id="addr" class="field" style="display:none;" placeholder="Город и адрес ПВЗ СДЭК">
-    <input id="car" class="field" style="display:none;" placeholder="Напишите марку и модель авто">
-    <input id="phone" type="tel" class="field" placeholder="Ваш телефон для связи">
+    <label><input type="radio" name="del" value="СДЭК" onchange="tAddr()"> СДЭК</label>
+    <input id="fio" class="field" style="display:none;" placeholder="ФИО получателя" oninput="this.classList.remove('err')">
+    <input id="addr" class="field" style="display:none;" placeholder="Город и адрес ПВЗ СДЭК" oninput="this.classList.remove('err')">
+    <input id="car" class="field" style="display:none;" placeholder="Напишите марку и модель авто" oninput="this.classList.remove('err')">
+    <input id="phone" type="tel" class="field" placeholder="Ваш телефон для связи" oninput="this.classList.remove('err')">
   </div>
   <div class="bar" id="bar"><button class="cbtn" id="obtn" onclick="sendO()">Оформить заказ</button></div>
 
@@ -125,11 +128,11 @@
       { id: 12, cat: "aterm", type: "film", t: "Атермальная Quantum Ice Blue", l: "Quantum Ice Blue", b: "", p: "78%", lob: 1371, d_lob: 1210, bok: 914, d_bok: 807, pog: 1247, d_pog: 1100, fit: "contain", photos: P.iceBlue || [], desc: "Quantum Ice Blue 78% — керамическая атермальная плёнка\n\n• Светопропускание (VLT): 78%\n• Оттенок: голубой\n• Задержка ИК-излучения (IR): 70%\n• Задержка УФ-излучения (UV): 99%\n• Задержка солнечной энергии (TSER): 48%\n• Ширина рулона: 1,52 м\n• Длина рулона: 30 м\n• Срок службы: 7 лет" },
       { id: 13, cat: "aterm", type: "film", t: "Атермальная Quantum Ice Max (оливковый)", l: "Quantum Ice Max<br>(оливковый)", b: "", p: "85%", lob: 2026, d_lob: 1788, bok: 1351, d_bok: 1192, pog: 1842, d_pog: 1625, photos: [], desc: "Quantum Ice Max 85% — керамическая атермальная плёнка (оливковый)\n\n• Светопропускание (VLT): 85%\n• Оттенок: оливковый\n• Задержка ИК-излучения (IR): 80%\n• Задержка УФ-излучения (UV): 99%\n• Задержка солнечной энергии (TSER): 38%\n• Ширина рулона: 1,52 м\n• Длина рулона: 30 м\n• Срок службы: 7 лет" },
       { id: 14, cat: "aterm", type: "film", t: "Атермальная Quantum Aqua Blue", l: "Quantum Aqua Blue", b: "", p: "73%", lob: 2182, d_lob: 1925, bok: 1454, d_bok: 1283, pog: 1983, d_pog: 1750, fit: "contain", photos: P.aquaBlue || [], desc: "Quantum Aqua Blue 73% — керамическая атермальная плёнка\n\n• Светопропускание (VLT): 73%\n• Оттенок: голубой\n• Задержка ИК-излучения (IR): 90%\n• Задержка УФ-излучения (UV): 99%\n• Задержка солнечной энергии (TSER): 45%\n• Ширина рулона: 1,52 м\n• Длина рулона: 30 м\n• Срок службы: 7 лет" },
-      { id: 15, cat: "cham", type: "pog", t: "Хамелеон GOST 86%", l: "Хамелеон GOST 86%", b: "ГОСТ", info: "Светопропускание: 86% • Ширина: 152 см", pog: 1800, d_pog: 1550, photos: P.chamGost || [], desc: "Хамелеон ГОСТ 86% (Solarnex GOST 86) — светлая нанокерамическая плёнка хамелеон с голубым переливом, проходит по ГОСТ\n\n• Светопропускание (VLT): 86%\n• Оттенок перелива: голубой\n• Защита от УФ-излучения (UV): 99%\n• Защита от ИК-излучения (IR): 11%\n• Толщина: 2,5 mil\n• Ширина рулона: 1,52 м\n• Длина рулона: 30 м\n• Срок службы: 6 лет" },
-      { id: 16, cat: "cham", type: "pog", t: "Хамелеон Solarnex Green/Bronze 83%", l: "Solarnex Green/Bronze", b: "", info: "Светопропускание: 83% • Ширина: 152 см", pog: 3576, d_pog: 3150, photos: P.chamGreen || [], desc: "Solarnex Bronze Green 82 (VLT 83%) — нанокерамическая атермальная плёнка хамелеон с выраженным бронзово-зелёным переливом\n\n• Светопропускание (VLT): 83%\n• Оттенок перелива: бронзово-зелёный\n• Защита от УФ-излучения (UV): 99%\n• Защита от ИК-излучения (IR): 19–45%\n• Толщина: 2,5 mil\n• Ширина рулона: 1,52 м\n• Длина рулона: 30 м\n• Срок службы: 6 лет" },
-      { id: 17, cat: "cham", type: "pog", t: "Хамелеон Solarnex Blue 83%", l: "Solarnex Blue 83%", b: "Хит", info: "Светопропускание: 83% • Ширина: 152 см", pog: 3576, d_pog: 3150, photos: P.chamBlue || [], desc: "Solarnex Blue 83% — нанокерамическая атермальная плёнка хамелеон с насыщенным сине-голубым переливом\n\n• Светопропускание (VLT): 83%\n• Оттенок перелива: синий / голубой\n• Защита от УФ-излучения (UV): 99%\n• Защита от ИК-излучения (IR): 45%\n• Толщина: 2,5 mil\n• Ширина рулона: 1,52 м\n• Длина рулона: 30 м\n• Срок службы: 6 лет" },
-      { id: 18, cat: "cham", type: "pog", t: "Хамелеон Rhino Red 83%", l: "Rhino Red 83%", b: "", info: "Светопропускание: 83% • Ширина: 152 см", pog: 2934, d_pog: 2580, photos: P.chamRed || [], desc: "Rhino Red 83% — атермальная плёнка хамелеон с эффектным красно-рубиновым переливом\n\n• Светопропускание (VLT): 83%\n• Оттенок перелива: красный / закат\n• Защита от УФ-излучения (UV): 99%\n• Защита от ИК-излучения (IR): 80%\n• Толщина: 2 mil\n• Ширина рулона: 1,52 м\n• Длина рулона: 30 м\n• Срок службы: 5 лет" },
-      { id: 19, cat: "cham", type: "pog", t: "Хамелеон Rhino Red Rose 90%", l: "Rhino Red Rose 90%", b: "ГОСТ", info: "Светопропускание: 90% • Ширина: 152 см", pog: 2934, d_pog: 2580, photos: P.chamRose || [], desc: "Rhino CH 90 Red Rose — атермальная плёнка хамелеон с нежным красно-розовым переливом и высоким светопропусканием 90% (проходит по ГОСТ)\n\n• Светопропускание (VLT): 90%\n• Оттенок перелива: красно-розовый\n• Защита от УФ-излучения (UV): 99%\n• Защита от ИК-излучения (IR): 80%\n• Толщина: 2 mil\n• Ширина рулона: 1,52 м\n• Длина рулона: 30 м\n• Срок службы: 5 лет" },
+      { id: 15, cat: "cham", type: "pog", t: "Хамелеон GOST 86%", l: "Хамелеон GOST 86%", b: "ГОСТ", info: "Светопропускание: 86% • Ширина: 152 см", pog: 1800, d_pog: 1550, photos: P.chamGost || [], desc: "Хамелеон ГОСТ 86% (Solarnex GOST 86) — светлая нанокерамическая плёнка хамелеон с голубым переливом, проходит по ГОСТ\n\n• Светопропускание (VLT): 86%\n• Оттенок перелива: голубой\n• Защита от УФ-излучения (UV): 99%\n• Защита от ИК-излучения (IR): 11%\n• Ширина рулона: 1,52 м\n• Длина рулона: 30 м\n• Срок службы: 6 лет" },
+      { id: 16, cat: "cham", type: "pog", t: "Хамелеон Solarnex Green/Bronze 83%", l: "Solarnex Green/Bronze", b: "", info: "Светопропускание: 83% • Ширина: 152 см", pog: 3576, d_pog: 3150, photos: P.chamGreen || [], desc: "Solarnex Bronze Green 82 (VLT 83%) — нанокерамическая атермальная плёнка хамелеон с выраженным бронзово-зелёным переливом\n\n• Светопропускание (VLT): 83%\n• Оттенок перелива: бронзово-зелёный\n• Защита от УФ-излучения (UV): 99%\n• Защита от ИК-излучения (IR): 19–45%\n• Ширина рулона: 1,52 м\n• Длина рулона: 30 м\n• Срок службы: 6 лет" },
+      { id: 17, cat: "cham", type: "pog", t: "Хамелеон Solarnex Blue 83%", l: "Solarnex Blue 83%", b: "Хит", info: "Светопропускание: 83% • Ширина: 152 см", pog: 3576, d_pog: 3150, photos: P.chamBlue ? [...P.chamBlue].reverse() : [], desc: "Solarnex Blue 83% — нанокерамическая атермальная плёнка хамелеон с насыщенным сине-голубым переливом\n\n• Светопропускание (VLT): 83%\n• Оттенок перелива: синий / голубой\n• Защита от УФ-излучения (UV): 99%\n• Защита от ИК-излучения (IR): 45%\n• Ширина рулона: 1,52 м\n• Длина рулона: 30 м\n• Срок службы: 6 лет" },
+      { id: 18, cat: "cham", type: "pog", t: "Хамелеон Rhino Red 83%", l: "Rhino Red 83%", b: "", info: "Светопропускание: 83% • Ширина: 152 см", pog: 2934, d_pog: 2580, photos: P.chamRed || [], desc: "Rhino Red 83% — атермальная плёнка хамелеон с эффектным красно-рубиновым переливом\n\n• Светопропускание (VLT): 83%\n• Оттенок перелива: красный / закат\n• Защита от УФ-излучения (UV): 99%\n• Защита от ИК-излучения (IR): 80%\n• Ширина рулона: 1,52 м\n• Длина рулона: 30 м\n• Срок службы: 5 лет" },
+      { id: 19, cat: "cham", type: "pog", t: "Хамелеон Rhino Red Rose 90%", l: "Rhino Red Rose 90%", b: "ГОСТ", info: "Светопропускание: 90% • Ширина: 152 см", pog: 2934, d_pog: 2580, photos: P.chamRose || [], desc: "Rhino CH 90 Red Rose — атермальная плёнка хамелеон с нежным красно-розовым переливом и высоким светопропусканием 90% (проходит по ГОСТ)\n\n• Светопропускание (VLT): 90%\n• Оттенок перелива: красно-розовый\n• Защита от УФ-излучения (UV): 99%\n• Защита от ИК-излучения (IR): 80%\n• Ширина рулона: 1,52 м\n• Длина рулона: 30 м\n• Срок службы: 5 лет" },
       { id: 4, cat: "ppf", type: "pog", t: "Полиуретан (пример)", l: "Полиуретан 190 мкм", b: "", info: "Ширина рулона: 152 см", pog: 3500, d_pog: 3000, photos: [], desc: "Антигравийный полиуретан с самовосстанавливающимся топкоутом. Надёжная защита от сколов, пескоструя и реагентов." },
       { id: 6, cat: "tool", type: "item", t: "Выгонка (пример)", l: "Выгонка полиуретановая", b: "", info: "Для выгона воды", price: 350, d_price: 300, photos: [], desc: "Мягкая полиуретановая выгонка для деликатного выгона раствора без риска поцарапать плёнку." },
       { id: 5, cat: "tool", type: "item", t: "Гель для установки плёнки", l: "Установочный гель", b: "", info: "Концентрат для монтажа", price: 500, d_price: 420, photos: [], desc: "Профессиональный концентрат для установки тонировочных и антигравийных плёнок. Обеспечивает идеальное скольжение и не оставляет разводов." },
@@ -248,7 +251,18 @@
       document.getElementById("clist").innerHTML = cart.map((it, i) => { sum += it.p; return `<div class="citem"><span>${it.d} — <b>${it.p} ₽</b></span><button class="del" onclick="delC(${i})">✕</button></div>`; }).join("");
       document.getElementById("obtn").textContent = `Оформить заказ на ${sum} ₽`;
     }
-    const tAddr = () => { document.getElementById("addr").style.display = document.querySelector('input[name="del"]:checked').value === "СДЭК" ? "block" : "none"; };
+    const tAddr = () => {
+      const isSdek = document.querySelector('input[name="del"]:checked').value === "СДЭК";
+      document.getElementById("fio").style.display = isSdek ? "block" : "none";
+      document.getElementById("addr").style.display = isSdek ? "block" : "none";
+    };
+
+    function focusField(el) {
+      document.querySelectorAll("#dbox .field").forEach(f => f.classList.remove("err"));
+      el.classList.add("err");
+      document.getElementById("cbox").scrollIntoView({ behavior: "smooth", block: "start" });
+      setTimeout(() => el.focus({ preventScroll: true }), 350);
+    }
 
     async function tgSend(text) {
       try {
@@ -261,15 +275,21 @@
 
     async function sendO() {
       if (busy) return;
-      const m = document.querySelector('input[name="del"]:checked').value, addr = document.getElementById("addr").value.trim(), ph = document.getElementById("phone").value.trim(), car = document.getElementById("car").value.trim();
+      const m = document.querySelector('input[name="del"]:checked').value;
+      const fioEl = document.getElementById("fio"), addrEl = document.getElementById("addr"), phEl = document.getElementById("phone"), carEl = document.getElementById("car");
+      const fio = fioEl.value.trim(), addr = addrEl.value.trim(), ph = phEl.value.trim(), car = carEl.value.trim();
       const hasCar = cart.some(it => it.needCar);
-      if (hasCar && !car) return alert("Напишите марку и модель авто");
-      if (!ph) return alert("Введите телефон");
-      if (m === "СДЭК" && !addr) return alert("Введите адрес СДЭК");
+
+      if (m === "СДЭК" && !fio) return focusField(fioEl);
+      if (m === "СДЭК" && !addr) return focusField(addrEl);
+      if (hasCar && !car) return focusField(carEl);
+      if (!ph) return focusField(phEl);
+
       busy = true; const btn = document.getElementById("obtn"); btn.disabled = true; btn.textContent = "Отправка...";
       let sum = 0; const list = cart.map((it, i) => { sum += it.p; return `${i + 1}. ${it.d} — ${it.p} ₽`; });
-      const ok = await tgSend(`🛒 Новый заказ!\nКлиент: ${curD ? "Дилер (" + curD + ")" : "Розница"}${hasCar ? "\nАвто: " + car : ""}\nТелефон: ${ph}\nДоставка: ${m} ${addr}\n\nСостав:\n${list.join("\n")}\n\nИтого: ${sum} ₽`);
-      if (ok) { alert("✅ Заказ отправлен!"); cart = []; document.getElementById("car").value = ""; drawC(); }
+      const delInfo = m === "СДЭК" ? `СДЭК (${fio}, ${addr})` : m;
+      const ok = await tgSend(`🛒 Новый заказ!\nКлиент: ${curD ? "Дилер (" + curD + ")" : "Розница"}${hasCar ? "\nАвто: " + car : ""}\nТелефон: ${ph}\nДоставка: ${delInfo}\n\nСостав:\n${list.join("\n")}\n\nИтого: ${sum} ₽`);
+      if (ok) { alert("✅ Заказ отправлен!"); cart = []; carEl.value = ""; drawC(); }
       busy = false; btn.disabled = false; drawC();
     }
     updTop(); draw();
